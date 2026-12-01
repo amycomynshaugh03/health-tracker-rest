@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - master
-      - week-10-labs
 
 jobs:
   build:
