@@ -1,13 +1,13 @@
 package ie.setu.controllers
 
-import helpers.ServerContainer
-import helpers.activities
-import helpers.updatedCalories
-import helpers.updatedDescription
-import helpers.updatedDuration
-import helpers.updatedStarted
-import helpers.validEmail
-import helpers.validName
+import ie.setu.helpers.ServerContainer
+import ie.setu.helpers.activities
+import ie.setu.helpers.updatedCalories
+import ie.setu.helpers.updatedDescription
+import ie.setu.helpers.updatedDuration
+import ie.setu.helpers.updatedStarted
+import ie.setu.helpers.validEmail
+import ie.setu.helpers.validName
 import ie.setu.domain.Activity
 import ie.setu.domain.User
 import ie.setu.domain.db.Activities

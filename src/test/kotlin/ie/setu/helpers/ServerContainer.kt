@@ -1,4 +1,4 @@
-package helpers
+package ie.setu.helpers
 
 import ie.setu.config.ServerConfig
 

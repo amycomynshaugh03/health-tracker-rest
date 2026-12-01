@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+      - lab-11
 
 jobs:
   build:

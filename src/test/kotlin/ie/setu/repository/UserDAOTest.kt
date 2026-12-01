@@ -1,8 +1,8 @@
 package ie.setu.repository
 
-import helpers.nonExistingEmail
-import helpers.populateUserTable
-import helpers.users
+import ie.setu.helpers.nonExistingEmail
+import ie.setu.helpers.populateUserTable
+import ie.setu.helpers.users
 import ie.setu.domain.User
 import ie.setu.domain.db.Users
 import ie.setu.domain.repository.UserDAO
