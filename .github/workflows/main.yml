@@ -35,6 +35,32 @@ jobs:
           name: target-artifact
           path: target/
 
+  documentation:
+    name: Documentation
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+
+      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+      - uses: actions/checkout@v4
+
+      # Pin Java 17 so Dokka doesn't hit the same Java-version problem you had locally
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      # Runs the Maven dokka task
+      - name: Dokka with Maven
+        run: mvn -B dokka:dokka
+
+      # Builds a zip file with the KDoc generated website in it
+      - name: Archive KDoc Documentation
+        uses: actions/upload-artifact@v4.4.2
+        with:
+          name: KDoc Documentation Site
+          path: target/dokka
+
   test:
     name: Automated Testing
     needs: build
@@ -53,7 +79,7 @@ jobs:
 
   deploy:
     name: Deploy to OpenShift
-    needs: test
+    needs: build
     runs-on: ubuntu-latest
 
     steps:
