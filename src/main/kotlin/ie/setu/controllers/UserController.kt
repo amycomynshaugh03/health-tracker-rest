@@ -11,12 +11,7 @@ class UserController(
 
     fun getAllUsers(ctx: Context) {
         val users = userDao.getAll()
-        if (users.size != 0) {
-            ctx.status(200)
-        }
-        else {
-            ctx.status(404)
-        }
+        ctx.status(200)
         ctx.json(users)
     }
 

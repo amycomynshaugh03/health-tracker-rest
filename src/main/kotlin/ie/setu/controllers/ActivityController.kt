@@ -13,26 +13,19 @@ class ActivityController(
 
     fun getAllActivities(ctx: Context) {
         val activities = activityDAO.getAll()
-        if (activities.isNotEmpty()) {
-            ctx.status(200)
-        } else {
-            ctx.status(404)
-        }
+        ctx.status(200)
         ctx.json(activities)
     }
 
     fun getActivitiesByUserId(ctx: Context) {
-        if (userDao.findById(ctx.pathParam("user-id").toInt()) != null) {
-            val activities = activityDAO.findByUserId(ctx.pathParam("user-id").toInt())
-            if (activities.isNotEmpty()) {
-                ctx.json(activities)
-                ctx.status(200)
-            } else {
-                ctx.status(404)
-            }
-        } else {
+        val userId = ctx.pathParam("user-id").toInt()
+        if (userDao.findById(userId) == null) {
             ctx.status(404)
+            return
         }
+        val activities = activityDAO.findByUserId(userId)
+        ctx.status(200)
+        ctx.json(activities)
     }
 
     fun getActivityByActivityId(ctx: Context) {

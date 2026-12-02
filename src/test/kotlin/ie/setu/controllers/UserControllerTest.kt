@@ -102,14 +102,9 @@ class UserControllerTest {
     inner class ReadUsers {
 
         @Test
-        fun `get all users from the database returns 200 or 404 response`() {
+        fun `get all users from the database returns 200 response`() {
             val response = Unirest.get(origin + "/api/users").asString()
-            if (response.status == 200) {
-                val retrievedUsers: ArrayList<User> = jsonToObject(response.body.toString())
-                assertNotEquals(0, retrievedUsers.size)
-            } else {
-                assertEquals(404, response.status)
-            }
+            assertEquals(200, response.status)
         }
 
         @Test

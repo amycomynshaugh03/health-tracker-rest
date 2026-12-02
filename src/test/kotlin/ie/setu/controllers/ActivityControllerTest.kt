@@ -82,14 +82,9 @@ class ActivityControllerTest {
     inner class ReadActivities {
 
         @Test
-        fun `get all activities from the database returns 200 or 404 response`() {
+        fun `get all activities from the database returns 200 response`() {
             val response = retrieveAllActivities()
-            if (response.status == 200) {
-                val retrievedActivities = jsonNodeToObject<Array<Activity>>(response)
-                assertNotEquals(0, retrievedActivities.size)
-            } else {
-                assertEquals(404, response.status)
-            }
+            assertEquals(200, response.status)
         }
 
         @Test
@@ -111,11 +106,12 @@ class ActivityControllerTest {
         }
 
         @Test
-        fun `get all activities by user id when no activities exist returns 404 response`() {
+        fun `get all activities by user id when no activities exist returns 200 and an empty list`() {
             val addedUser: User = jsonToObject(addUser(validName, validEmail).body.toString())
 
             val response = retrieveActivitiesByUserId(addedUser.id)
-            assertEquals(404, response.status)
+            assertEquals(200, response.status)
+            assertEquals(0, jsonNodeToObject<Array<Activity>>(response).size)
 
             assertEquals(204, deleteUser(addedUser.id).status)
         }
