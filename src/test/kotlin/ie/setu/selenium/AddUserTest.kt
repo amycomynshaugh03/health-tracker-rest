@@ -48,7 +48,7 @@ class AddUserTest {
     @Test
     @Throws(Exception::class)
     fun testAddUserSuccessfullyAddsToTheDatabase() {
-        app = ServerConfig().startJavalinService()
+        app = ServerConfig().startJavalinService(0)
         driver.get("http://localhost:${app.port()}/")
         driver.findElement(By.linkText("Users")).click()
         driver.findElement(By.xpath("//main[@id='main-vue']/div/div/div/div/div/div/div/div[2]/button")).click()
