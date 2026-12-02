@@ -1,5 +1,6 @@
 package ie.setu.config
 
+import com.fasterxml.jackson.core.JsonProcessingException
 import ie.setu.controllers.ActivityController
 import ie.setu.controllers.UserController
 import ie.setu.utils.jsonObjectMapper
@@ -24,8 +25,18 @@ class ServerConfig {
             )
             config.staticFiles.add("/META-INF/resources")
 
+            config.routes.exception(NumberFormatException::class.java) { _, ctx ->
+                ctx.status(400)
+                ctx.json(mapOf("error" to "Id must be a number"))
+            }
+            config.routes.exception(JsonProcessingException::class.java) { _, ctx ->
+                ctx.status(400)
+                ctx.json(mapOf("error" to "Invalid or incomplete JSON body"))
+            }
             config.routes.exception(Exception::class.java) { e, ctx ->
                 e.printStackTrace()
+                ctx.status(500)
+                ctx.json(mapOf("error" to "Something went wrong on the server"))
             }
             config.routes.error(404) { ctx ->
                 ctx.json("404 - Not Found")
@@ -40,7 +51,6 @@ class ServerConfig {
         val userController = UserController()
         val activityController = ActivityController()
 
-        // User routes
         config.routes.get("/api/users", userController::getAllUsers)
         config.routes.get("/api/users/{user-id}", userController::getUserByUserId)
         config.routes.post("/api/users", userController::addUser)
@@ -48,7 +58,6 @@ class ServerConfig {
         config.routes.delete("/api/users/{user-id}", userController::deleteUser)
         config.routes.patch("/api/users/{user-id}", userController::updateUser)
 
-        // Activity routes
         config.routes.get("/api/activities", activityController::getAllActivities)
         config.routes.post("/api/activities", activityController::addActivity)
         config.routes.get("/api/activities/{activity-id}", activityController::getActivityByActivityId)
@@ -57,7 +66,6 @@ class ServerConfig {
         config.routes.get("/api/users/{user-id}/activities", activityController::getActivitiesByUserId)
         config.routes.delete("/api/users/{user-id}/activities", activityController::deleteActivityByUserId)
 
-        // Vue
         config.routes.get("/", VueComponent("<home-page></home-page>"))
         config.routes.get("/users", VueComponent("<user-overview></user-overview>"))
         config.routes.get("/users/{user-id}", VueComponent("<user-profile></user-profile>"))
@@ -73,5 +81,4 @@ class ServerConfig {
             Integer.parseInt(remotePort)
         } else 8080
     }
-
 }

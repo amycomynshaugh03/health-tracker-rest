@@ -21,7 +21,6 @@ import org.jetbrains.exposed.sql.SchemaUtils
 import org.jetbrains.exposed.sql.transactions.transaction
 import org.joda.time.DateTime
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -76,6 +75,12 @@ class ActivityControllerTest {
             )
             assertEquals(404, addActivityResponse.status)
         }
+
+        @Test
+        fun `add an activity with missing fields returns 400 response`() {
+            val response = Unirest.post(origin + "/api/activities").body("{}").asString()
+            assertEquals(400, response.status)
+        }
     }
 
     @Nested
@@ -85,6 +90,12 @@ class ActivityControllerTest {
         fun `get all activities from the database returns 200 response`() {
             val response = retrieveAllActivities()
             assertEquals(200, response.status)
+        }
+
+        @Test
+        fun `get activity by id with a non-numeric id returns 400 response`() {
+            val response = Unirest.get(origin + "/api/activities/abc").asString()
+            assertEquals(400, response.status)
         }
 
         @Test
