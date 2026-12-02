@@ -6,10 +6,10 @@ import ie.setu.domain.repository.UserDAO
 import ie.setu.utils.jsonToObject
 import io.javalin.http.Context
 
-object ActivityController {
-
-    private val userDao = UserDAO()
-    private val activityDAO = ActivityDAO()
+class ActivityController(
+    private val userDao: UserDAO = UserDAO(),
+    private val activityDAO: ActivityDAO = ActivityDAO()
+) {
 
     fun getAllActivities(ctx: Context) {
         val activities = activityDAO.getAll()

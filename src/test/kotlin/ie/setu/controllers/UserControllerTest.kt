@@ -2,12 +2,12 @@ package ie.setu.controllers
 
 import ie.setu.domain.User
 import ie.setu.domain.db.Users
-import helpers.ServerContainer
-import helpers.nonExistingEmail
-import helpers.populateUserTable
-import helpers.users
-import helpers.validEmail
-import helpers.validName
+import ie.setu.helpers.ServerContainer
+import ie.setu.helpers.nonExistingEmail
+import ie.setu.helpers.populateUserTable
+import ie.setu.helpers.users
+import ie.setu.helpers.validEmail
+import ie.setu.helpers.validName
 import ie.setu.utils.jsonToObject
 import kong.unirest.core.HttpResponse
 import kong.unirest.core.JsonNode

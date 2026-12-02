@@ -3,9 +3,9 @@ package ie.setu.repository
 import ie.setu.domain.Activity
 import ie.setu.domain.db.Activities
 import ie.setu.domain.repository.ActivityDAO
-import helpers.activities
-import helpers.populateActivityTable
-import helpers.populateUserTable
+import ie.setu.helpers.activities
+import ie.setu.helpers.populateActivityTable
+import ie.setu.helpers.populateUserTable
 import org.jetbrains.exposed.sql.Database
 import org.junit.jupiter.api.BeforeAll
 import org.jetbrains.exposed.sql.SchemaUtils
