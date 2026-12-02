@@ -16,7 +16,6 @@ import org.jetbrains.exposed.sql.Database
 import org.jetbrains.exposed.sql.SchemaUtils
 import org.jetbrains.exposed.sql.transactions.transaction
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -96,20 +95,27 @@ class UserControllerTest {
             val retrievedUser: User = jsonToObject(retrieveResponse.body.toString())
             deleteUser(retrievedUser.id)
         }
+
+        @Test
+        fun `add a user with invalid JSON returns 400 response`() {
+            val response = Unirest.post(origin + "/api/users").body("not json").asString()
+            assertEquals(400, response.status)
+        }
     }
 
     @Nested
     inner class ReadUsers {
 
         @Test
-        fun `get all users from the database returns 200 or 404 response`() {
+        fun `get all users from the database returns 200 response`() {
             val response = Unirest.get(origin + "/api/users").asString()
-            if (response.status == 200) {
-                val retrievedUsers: ArrayList<User> = jsonToObject(response.body.toString())
-                assertNotEquals(0, retrievedUsers.size)
-            } else {
-                assertEquals(404, response.status)
-            }
+            assertEquals(200, response.status)
+        }
+
+        @Test
+        fun `get user by id with a non-numeric id returns 400 response`() {
+            val response = Unirest.get(origin + "/api/users/abc").asString()
+            assertEquals(400, response.status)
         }
 
         @Test
