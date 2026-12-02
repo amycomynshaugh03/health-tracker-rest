@@ -40,14 +40,6 @@
         </profile>
     </profiles>
 
-    <pluginRepositories>
-        <pluginRepository>
-            <id>jcenter</id>
-            <name>JCenter</name>
-            <url>https://jcenter.bintray.com/</url>
-        </pluginRepository>
-    </pluginRepositories>
-
 
     <dependencies>
         <dependency>
@@ -112,12 +104,6 @@
             <artifactId>kotlin-logging-jvm</artifactId>
             <version>7.0.0</version>
         </dependency>
-        <!-- for openshift -->
-        <dependency>
-            <groupId>org.eclipse.jkube</groupId>
-            <artifactId>openshift-maven-plugin</artifactId>
-            <version>${openshift-maven-plugin.version}</version>
-        </dependency>
         <!-- Adding JUnit 5 dependency -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -159,13 +145,14 @@
             <groupId>com.konghq</groupId>
             <artifactId>unirest-java-core</artifactId>
             <version>4.10.1</version>
-            <scope>provided</scope>
+            <scope>test</scope>
         </dependency>
         <!-- Unirest Gson Object Mapper for JSON -->
         <dependency>
             <groupId>com.konghq</groupId>
             <artifactId>unirest-object-mappers-gson</artifactId>
             <version>${unirest-object-mappers-gson.version}</version>
+            <scope>test</scope>
         </dependency>
         <!-- adding Vue -->
         <dependency>
@@ -184,13 +171,7 @@
             <groupId>org.seleniumhq.selenium</groupId>
             <artifactId>selenium-java</artifactId>
             <version>4.38.0</version>
-        </dependency>
-
-        <!-- for testing Javalin with Selenium -->
-        <dependency>
-            <groupId>io.javalin</groupId>
-            <artifactId>javalin-testtools</artifactId>
-            <version>6.1.4</version>
+            <scope>test</scope>
         </dependency>
 
         <dependency>
