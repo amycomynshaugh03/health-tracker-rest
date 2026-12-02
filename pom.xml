@@ -193,6 +193,13 @@
             <version>6.1.4</version>
         </dependency>
 
+        <dependency>
+            <groupId>io.mockk</groupId>
+            <artifactId>mockk-jvm</artifactId>
+            <version>1.14.12</version>
+            <scope>test</scope>
+        </dependency>
+
 
 
     </dependencies>

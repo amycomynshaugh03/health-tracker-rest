@@ -5,9 +5,9 @@ import ie.setu.domain.repository.UserDAO
 import ie.setu.utils.jsonToObject
 import io.javalin.http.Context
 
-object UserController {
-
-    private val userDao = UserDAO()
+class UserController(
+    private val userDao: UserDAO = UserDAO()
+) {
 
     fun getAllUsers(ctx: Context) {
         val users = userDao.getAll()

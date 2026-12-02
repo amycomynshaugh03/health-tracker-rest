@@ -37,22 +37,25 @@ class ServerConfig {
     }
 
     private fun registerRoutes(config: JavalinConfig) {
+        val userController = UserController()
+        val activityController = ActivityController()
+
         // User routes
-        config.routes.get("/api/users", UserController::getAllUsers)
-        config.routes.get("/api/users/{user-id}", UserController::getUserByUserId)
-        config.routes.post("/api/users", UserController::addUser)
-        config.routes.get("/api/users/email/{email}", UserController::getUserByEmail)
-        config.routes.delete("/api/users/{user-id}", UserController::deleteUser)
-        config.routes.patch("/api/users/{user-id}", UserController::updateUser)
+        config.routes.get("/api/users", userController::getAllUsers)
+        config.routes.get("/api/users/{user-id}", userController::getUserByUserId)
+        config.routes.post("/api/users", userController::addUser)
+        config.routes.get("/api/users/email/{email}", userController::getUserByEmail)
+        config.routes.delete("/api/users/{user-id}", userController::deleteUser)
+        config.routes.patch("/api/users/{user-id}", userController::updateUser)
 
         // Activity routes
-        config.routes.get("/api/activities", ActivityController::getAllActivities)
-        config.routes.post("/api/activities", ActivityController::addActivity)
-        config.routes.get("/api/activities/{activity-id}", ActivityController::getActivityByActivityId)
-        config.routes.patch("/api/activities/{activity-id}", ActivityController::updateActivity)
-        config.routes.delete("/api/activities/{activity-id}", ActivityController::deleteActivityByActivityId)
-        config.routes.get("/api/users/{user-id}/activities", ActivityController::getActivitiesByUserId)
-        config.routes.delete("/api/users/{user-id}/activities", ActivityController::deleteActivityByUserId)
+        config.routes.get("/api/activities", activityController::getAllActivities)
+        config.routes.post("/api/activities", activityController::addActivity)
+        config.routes.get("/api/activities/{activity-id}", activityController::getActivityByActivityId)
+        config.routes.patch("/api/activities/{activity-id}", activityController::updateActivity)
+        config.routes.delete("/api/activities/{activity-id}", activityController::deleteActivityByActivityId)
+        config.routes.get("/api/users/{user-id}/activities", activityController::getActivitiesByUserId)
+        config.routes.delete("/api/users/{user-id}/activities", activityController::deleteActivityByUserId)
 
         // Vue
         config.routes.get("/", VueComponent("<home-page></home-page>"))
@@ -72,4 +75,3 @@ class ServerConfig {
     }
 
 }
-
