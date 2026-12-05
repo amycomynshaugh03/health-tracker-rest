@@ -8,8 +8,6 @@ import io.javalin.Javalin
 import io.javalin.config.JavalinConfig
 import io.javalin.json.JavalinJackson
 import io.javalin.plugin.bundled.CorsPlugin
-import io.javalin.plugin.bundled.JavalinVuePlugin
-import io.javalin.vue.VueComponent
 
 class ServerConfig {
 
@@ -20,21 +18,15 @@ class ServerConfig {
                 JavalinJackson(jsonObjectMapper())
             )
             config.registerPlugin(
-                JavalinVuePlugin { vue ->
-                    vue.vueInstanceNameInJs = "app"
-                }
-            )
-            config.registerPlugin(
                 CorsPlugin { cors ->
                     cors.addRule {
                         it.allowHost(
                             "http://localhost:5173",
-                        "https://health-tracker-web-0euw.netlify.app"
+                            "https://health-tracker-web-0euw.netlify.app"
                         )
                     }
                 }
             )
-            config.staticFiles.add("/META-INF/resources")
 
             config.routes.exception(NumberFormatException::class.java) { _, ctx ->
                 ctx.status(400)
@@ -76,14 +68,6 @@ class ServerConfig {
         config.routes.delete("/api/activities/{activity-id}", activityController::deleteActivityByActivityId)
         config.routes.get("/api/users/{user-id}/activities", activityController::getActivitiesByUserId)
         config.routes.delete("/api/users/{user-id}/activities", activityController::deleteActivityByUserId)
-
-        config.routes.get("/", VueComponent("<home-page></home-page>"))
-        config.routes.get("/users", VueComponent("<user-overview></user-overview>"))
-        config.routes.get("/users/{user-id}", VueComponent("<user-profile></user-profile>"))
-        config.routes.get("/users/{user-id}/activities", VueComponent("<user-activity-overview></user-activity-overview>"))
-        config.routes.get("/activities", VueComponent("<activity-overview></activity-overview>"))
-        config.routes.get("/activities/{activity-id}", VueComponent("<activity-profile></activity-profile>"))
-        config.routes.get("/search", VueComponent("<user-search></user-search>"))
     }
 
     private fun getRemoteAssignedPort(): Int {
