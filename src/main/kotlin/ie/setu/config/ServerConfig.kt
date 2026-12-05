@@ -7,6 +7,7 @@ import ie.setu.utils.jsonObjectMapper
 import io.javalin.Javalin
 import io.javalin.config.JavalinConfig
 import io.javalin.json.JavalinJackson
+import io.javalin.plugin.bundled.CorsPlugin
 import io.javalin.plugin.bundled.JavalinVuePlugin
 import io.javalin.vue.VueComponent
 
@@ -21,6 +22,13 @@ class ServerConfig {
             config.registerPlugin(
                 JavalinVuePlugin { vue ->
                     vue.vueInstanceNameInJs = "app"
+                }
+            )
+            config.registerPlugin(
+                CorsPlugin { cors ->
+                    cors.addRule {
+                        it.allowHost("http://localhost:5173")
+                    }
                 }
             )
             config.staticFiles.add("/META-INF/resources")
