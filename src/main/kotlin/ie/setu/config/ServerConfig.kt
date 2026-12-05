@@ -27,7 +27,10 @@ class ServerConfig {
             config.registerPlugin(
                 CorsPlugin { cors ->
                     cors.addRule {
-                        it.allowHost("http://localhost:5173")
+                        it.allowHost(
+                            "http://localhost:5173",
+                        "https://health-tracker-web-0euw.netlify.app"
+                        )
                     }
                 }
             )
