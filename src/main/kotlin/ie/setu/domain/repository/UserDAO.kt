@@ -8,6 +8,7 @@ import org.jetbrains.exposed.sql.transactions.transaction
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
 import org.jetbrains.exposed.sql.deleteWhere
 import org.jetbrains.exposed.sql.insert
+import org.jetbrains.exposed.sql.lowerCase
 import org.jetbrains.exposed.sql.update
 
 /**
@@ -61,7 +62,7 @@ class UserDAO {
 
     fun findByEmail(email: String) :User?{
         return transaction {
-            Users.selectAll().where { Users.email eq email}
+            Users.selectAll().where { Users.email.lowerCase() eq email.lowercase() }
                 .map{mapToUser(it)}
                 .firstOrNull()
         }
@@ -73,7 +74,7 @@ class UserDAO {
      */
     fun findPasswordHashByEmail(email: String): String? {
         return transaction {
-            Users.selectAll().where { Users.email eq email }
+            Users.selectAll().where { Users.email.lowerCase() eq email.lowercase() }
                 .map { it[Users.passwordHash] }
                 .firstOrNull()
         }

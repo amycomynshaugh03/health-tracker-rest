@@ -26,7 +26,7 @@ class AuthController(
             return
         }
 
-        val email = request.email.trim()
+        val email = request.email.trim().lowercase()
         if (userDao.findByEmail(email) != null) {
             ctx.status(409)
             ctx.json(mapOf("error" to "Email is already registered"))
@@ -47,7 +47,7 @@ class AuthController(
 
     fun login(ctx: Context) {
         val request: LoginRequest = jsonToObject(ctx.body())
-        val email = request.email.trim()
+        val email = request.email.trim().lowercase()
 
         val hash = userDao.findPasswordHashByEmail(email)
         val user = userDao.findByEmail(email)

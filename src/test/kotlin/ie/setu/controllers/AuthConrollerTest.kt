@@ -68,6 +68,15 @@ class AuthControllerTest {
         }
 
         @Test
+        fun `registering the same email with different casing returns 409`() {
+            val auth: AuthResponse = jsonToObject(register("Amy", "register-case@test.com", "password123").body)
+
+            assertEquals(409, register("Amy", "Register-Case@Test.com", "password123").status)
+
+            deleteUser(auth.user.id)
+        }
+
+        @Test
         fun `registering with a short password returns 400`() {
             assertEquals(400, register("Amy", "register-short@test.com", "short").status)
         }
@@ -94,6 +103,15 @@ class AuthControllerTest {
             val response = login("login-ok@test.com", "password123")
             assertEquals(200, response.status)
             assertTrue(jsonToObject<AuthResponse>(response.body).token.isNotBlank())
+
+            deleteUser(auth.user.id)
+        }
+
+        @Test
+        fun `logging in with different email casing still works`() {
+            val auth: AuthResponse = jsonToObject(register("Amy", "Login-Case@Test.com", "password123").body)
+
+            assertEquals(200, login("login-case@test.com", "password123").status)
 
             deleteUser(auth.user.id)
         }
