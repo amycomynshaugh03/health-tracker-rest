@@ -1,16 +1,99 @@
 openapi: 3.0.0
 info:
-  version: 1.0.0
+  version: 1.1.0
   title: Health Tracker API
-  description: This API provides endpoints for handling CRUD operations on the Health Tracker data.
+  description: This API provides endpoints for user accounts and CRUD operations on the Health Tracker data.
   contact:
-    name: your name
-    email: studentnumber@setu.ie
+    name: Amy Comyns Haugh
+    email: 20103780@setu.ie
 
 paths:
 
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      description: Create a new account and log in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        201:
+          description: The account has been created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        400:
+          description: Missing or invalid details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        409:
+          description: The email is already registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      description: Log in with an email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        200:
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        401:
+          description: Invalid email or password
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      description: Get the logged in user
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: The logged in user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        401:
+          description: Missing, invalid or expired token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/auth/logout:
+    post:
+      tags: [Auth]
+      description: Log out. Tokens are not stored on the server, so the client discards its token
+      responses:
+        204:
+          description: Logged out
+
   /api/users:
     get:
+      tags: [Users]
       responses:
         200:
           description: This is a list of the users in the app
@@ -22,6 +105,7 @@ paths:
                   $ref: '#/components/schemas/User'
 
     post:
+      tags: [Users]
       description: Add a user to the app
       requestBody:
         content:
@@ -29,11 +113,22 @@ paths:
             schema:
               $ref: '#/components/schemas/User'
       responses:
-        200:
+        201:
           description: The user has been created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        400:
+          description: Invalid JSON body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 
   /api/users/{user-id}:
     get:
+      tags: [Users]
       parameters:
         - $ref: '#/components/parameters/UserIdPath'
       responses:
@@ -43,15 +138,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
+        400:
+          description: The id is not a number
+        404:
+          description: No user with that id
 
     delete:
+      tags: [Users]
       parameters:
         - $ref: '#/components/parameters/UserIdPath'
       responses:
-        200:
+        204:
           description: The user has been deleted
+        404:
+          description: No user with that id
 
     patch:
+      tags: [Users]
       parameters:
         - $ref: '#/components/parameters/UserIdPath'
       requestBody:
@@ -60,11 +163,14 @@ paths:
             schema:
               $ref: '#/components/schemas/User'
       responses:
-        200:
+        204:
           description: The user has been updated
+        404:
+          description: No user with that id
 
   /api/users/email/{email}:
     get:
+      tags: [Users]
       parameters:
         - $ref: '#/components/parameters/EmailPath'
       responses:
@@ -74,33 +180,42 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
+        404:
+          description: No user with that email
 
   /api/users/{user-id}/activities:
     get:
+      tags: [Activities]
       parameters:
         - $ref: '#/components/parameters/UserIdPath'
       responses:
         200:
-          description: This is a list of activities for the specified user
+          description: This is a list of activities for the specified user, empty if they have none
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: '#/components/schemas/Activity'
+        404:
+          description: No user with that id
 
     delete:
+      tags: [Activities]
       parameters:
         - $ref: '#/components/parameters/UserIdPath'
       responses:
-        200:
+        204:
           description: The user's activities have been deleted
+        404:
+          description: No activities for that user
 
   /api/activities:
     get:
+      tags: [Activities]
       responses:
         200:
-          description: This is a list of activities
+          description: This is a list of activities, empty if there are none
           content:
             application/json:
               schema:
@@ -109,6 +224,7 @@ paths:
                   $ref: '#/components/schemas/Activity'
 
     post:
+      tags: [Activities]
       description: Add an activity to the app
       requestBody:
         content:
@@ -116,11 +232,24 @@ paths:
             schema:
               $ref: '#/components/schemas/Activity'
       responses:
-        200:
+        201:
           description: The activity has been created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Activity'
+        400:
+          description: Missing fields or invalid JSON body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        404:
+          description: No user with the given userId
 
   /api/activities/{activity-id}:
     get:
+      tags: [Activities]
       parameters:
         - $ref: '#/components/parameters/ActivityIdPath'
       responses:
@@ -130,15 +259,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Activity'
+        400:
+          description: The id is not a number
+        404:
+          description: No activity with that id
 
     delete:
+      tags: [Activities]
       parameters:
         - $ref: '#/components/parameters/ActivityIdPath'
       responses:
-        200:
+        204:
           description: The activity has been deleted
+        404:
+          description: No activity with that id
 
     patch:
+      tags: [Activities]
       parameters:
         - $ref: '#/components/parameters/ActivityIdPath'
       requestBody:
@@ -147,10 +284,18 @@ paths:
             schema:
               $ref: '#/components/schemas/Activity'
       responses:
-        200:
+        204:
           description: The activity has been updated
+        404:
+          description: No activity with that id
 
 components:
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
 
   parameters:
 
@@ -218,3 +363,45 @@ components:
         userId:
           type: integer
           example: 3232
+
+    RegisterRequest:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+          example: Joe Soap
+        email:
+          type: string
+          example: joe@soap.com
+        password:
+          type: string
+          minLength: 8
+          example: password123
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          example: joe@soap.com
+        password:
+          type: string
+          example: password123
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        user:
+          $ref: '#/components/schemas/User'
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Invalid email or password
