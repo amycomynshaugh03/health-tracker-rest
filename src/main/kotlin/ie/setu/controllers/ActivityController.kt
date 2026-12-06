@@ -3,7 +3,9 @@ package ie.setu.controllers
 import ie.setu.domain.Activity
 import ie.setu.domain.repository.ActivityDAO
 import ie.setu.domain.repository.UserDAO
+import ie.setu.utils.currentUserId
 import ie.setu.utils.jsonToObject
+import ie.setu.utils.requireOwner
 import io.javalin.http.Context
 
 class ActivityController(
@@ -12,13 +14,15 @@ class ActivityController(
 ) {
 
     fun getAllActivities(ctx: Context) {
-        val activities = activityDAO.getAll()
+        val activities = activityDAO.findByUserId(ctx.currentUserId())
         ctx.status(200)
         ctx.json(activities)
     }
 
     fun getActivitiesByUserId(ctx: Context) {
         val userId = ctx.pathParam("user-id").toInt()
+        ctx.requireOwner(userId)
+
         if (userDao.findById(userId) == null) {
             ctx.status(404)
             return
@@ -29,49 +33,56 @@ class ActivityController(
     }
 
     fun getActivityByActivityId(ctx: Context) {
-        val activity = activityDAO.findByActivityId(ctx.pathParam("activity-id").toInt())
-        if (activity != null) {
-            ctx.json(activity)
-            ctx.status(200)
-        } else {
-            ctx.status(404)
-        }
+        val activity = findOwnActivity(ctx) ?: return
+        ctx.status(200)
+        ctx.json(activity)
     }
 
     fun addActivity(ctx: Context) {
         val activity: Activity = jsonToObject(ctx.body())
-        if (userDao.findById(activity.userId) != null) {
-            activity.id = activityDAO.save(activity)
-            ctx.json(activity)
-            ctx.status(201)
-        } else {
+        activity.userId = ctx.currentUserId()
+
+        if (userDao.findById(activity.userId) == null) {
             ctx.status(404)
+            return
         }
+        activity.id = activityDAO.save(activity)
+        ctx.status(201)
+        ctx.json(activity)
     }
 
     fun deleteActivityByUserId(ctx: Context) {
-        if (activityDAO.deleteByUserId(ctx.pathParam("user-id").toInt()) != 0)
+        val userId = ctx.pathParam("user-id").toInt()
+        ctx.requireOwner(userId)
+
+        if (activityDAO.deleteByUserId(userId) != 0)
             ctx.status(204)
         else
             ctx.status(404)
     }
 
     fun deleteActivityByActivityId(ctx: Context) {
-        if (activityDAO.deleteByActivityId(ctx.pathParam("activity-id").toInt()) != 0)
-            ctx.status(204)
-        else
-            ctx.status(404)
+        val activity = findOwnActivity(ctx) ?: return
+        activityDAO.deleteByActivityId(activity.id)
+        ctx.status(204)
     }
 
     fun updateActivity(ctx: Context) {
-        val activity: Activity = jsonToObject(ctx.body())
-        if (activityDAO.updateByActivityId(
-                activityId = ctx.pathParam("activity-id").toInt(),
-                activityToUpdate = activity
-            ) != 0
-        )
-            ctx.status(204)
-        else
+        val existing = findOwnActivity(ctx) ?: return
+        val updates: Activity = jsonToObject(ctx.body())
+        updates.userId = existing.userId
+
+        activityDAO.updateByActivityId(activityId = existing.id, activityToUpdate = updates)
+        ctx.status(204)
+    }
+
+    private fun findOwnActivity(ctx: Context): Activity? {
+        val activity = activityDAO.findByActivityId(ctx.pathParam("activity-id").toInt())
+        if (activity == null) {
             ctx.status(404)
+            return null
+        }
+        ctx.requireOwner(activity.userId)
+        return activity
     }
 }

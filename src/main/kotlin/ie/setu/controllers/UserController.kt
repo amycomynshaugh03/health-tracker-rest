@@ -3,53 +3,30 @@ package ie.setu.controllers
 import ie.setu.domain.User
 import ie.setu.domain.repository.UserDAO
 import ie.setu.utils.jsonToObject
+import ie.setu.utils.requireOwner
 import io.javalin.http.Context
 
 class UserController(
     private val userDao: UserDAO = UserDAO()
 ) {
 
-    fun getAllUsers(ctx: Context) {
-        val users = userDao.getAll()
-        ctx.status(200)
-        ctx.json(users)
-    }
-
     fun getUserByUserId(ctx: Context) {
-        val user = userDao.findById(ctx.pathParam("user-id").toInt())
-        if (user != null) {
-            ctx.json(user)
-            ctx.status(200)
-        }
-        else {
-            ctx.status(404)
-        }
-    }
+        val userId = ctx.pathParam("user-id").toInt()
+        ctx.requireOwner(userId)
 
-    fun addUser(ctx: Context) {
-        val user: User = jsonToObject(ctx.body())
-        val userId = userDao.save(user)
-        if (userId != null) {
-            user.id = userId
-            ctx.json(user)
-            ctx.status(201)
-        }
-    }
-
-    fun getUserByEmail(ctx: Context) {
-        val email = ctx.pathParam("email")
-        val user = userDao.findByEmail(email)
+        val user = userDao.findById(userId)
         if (user != null) {
-            ctx.json(user)
             ctx.status(200)
-        }
-        else {
+            ctx.json(user)
+        } else {
             ctx.status(404)
         }
     }
 
     fun deleteUser(ctx: Context) {
         val userId = ctx.pathParam("user-id").toInt()
+        ctx.requireOwner(userId)
+
         if (userDao.delete(userId) != 0)
             ctx.status(204)
         else
@@ -58,6 +35,8 @@ class UserController(
 
     fun updateUser(ctx: Context) {
         val userId = ctx.pathParam("user-id").toInt()
+        ctx.requireOwner(userId)
+
         val userUpdates: User = jsonToObject(ctx.body())
         if (userDao.update(userId, userUpdates) != 0)
             ctx.status(204)

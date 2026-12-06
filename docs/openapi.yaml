@@ -1,17 +1,18 @@
 openapi: 3.0.0
 info:
-  version: 1.1.0
+  version: 1.2.0
   title: Health Tracker API
   description: This API provides endpoints for user accounts and CRUD operations on the Health Tracker data.
   contact:
     name: Amy Comyns Haugh
     email: 20103780@setu.ie
-
+security:
+  - bearerAuth: []
 paths:
-
   /api/auth/register:
     post:
-      tags: [Auth]
+      tags:
+        - Auth
       description: Create a new account and log in
       requestBody:
         required: true
@@ -38,10 +39,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-
+      security: []
   /api/auth/login:
     post:
-      tags: [Auth]
+      tags:
+        - Auth
       description: Log in with an email and password
       requestBody:
         required: true
@@ -62,10 +64,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-
+      security: []
   /api/auth/me:
     get:
-      tags: [Auth]
+      tags:
+        - Auth
       description: Get the logged in user
       security:
         - bearerAuth: []
@@ -77,58 +80,20 @@ paths:
               schema:
                 $ref: '#/components/schemas/User'
         401:
-          description: Missing, invalid or expired token
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
+          $ref: '#/components/responses/Unauthorized'
   /api/auth/logout:
     post:
-      tags: [Auth]
+      tags:
+        - Auth
       description: Log out. Tokens are not stored on the server, so the client discards its token
       responses:
         204:
           description: Logged out
-
-  /api/users:
-    get:
-      tags: [Users]
-      responses:
-        200:
-          description: This is a list of the users in the app
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/User'
-
-    post:
-      tags: [Users]
-      description: Add a user to the app
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/User'
-      responses:
-        201:
-          description: The user has been created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/User'
-        400:
-          description: Invalid JSON body
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
+      security: []
   /api/users/{user-id}:
     get:
-      tags: [Users]
+      tags:
+        - Users
       parameters:
         - $ref: '#/components/parameters/UserIdPath'
       responses:
@@ -142,9 +107,13 @@ paths:
           description: The id is not a number
         404:
           description: No user with that id
-
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
     delete:
-      tags: [Users]
+      tags:
+        - Users
       parameters:
         - $ref: '#/components/parameters/UserIdPath'
       responses:
@@ -152,9 +121,13 @@ paths:
           description: The user has been deleted
         404:
           description: No user with that id
-
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
     patch:
-      tags: [Users]
+      tags:
+        - Users
       parameters:
         - $ref: '#/components/parameters/UserIdPath'
       requestBody:
@@ -167,25 +140,14 @@ paths:
           description: The user has been updated
         404:
           description: No user with that id
-
-  /api/users/email/{email}:
-    get:
-      tags: [Users]
-      parameters:
-        - $ref: '#/components/parameters/EmailPath'
-      responses:
-        200:
-          description: This is the user with the specified email
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/User'
-        404:
-          description: No user with that email
-
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
   /api/users/{user-id}/activities:
     get:
-      tags: [Activities]
+      tags:
+        - Activities
       parameters:
         - $ref: '#/components/parameters/UserIdPath'
       responses:
@@ -199,9 +161,13 @@ paths:
                   $ref: '#/components/schemas/Activity'
         404:
           description: No user with that id
-
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
     delete:
-      tags: [Activities]
+      tags:
+        - Activities
       parameters:
         - $ref: '#/components/parameters/UserIdPath'
       responses:
@@ -209,23 +175,29 @@ paths:
           description: The user's activities have been deleted
         404:
           description: No activities for that user
-
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
   /api/activities:
     get:
-      tags: [Activities]
+      tags:
+        - Activities
       responses:
         200:
-          description: This is a list of activities, empty if there are none
+          description: The logged in user's activities, empty if they have none
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: '#/components/schemas/Activity'
-
+        401:
+          $ref: '#/components/responses/Unauthorized'
     post:
-      tags: [Activities]
-      description: Add an activity to the app
+      tags:
+        - Activities
+      description: Add an activity for the logged in user. Any userId in the body is ignored
       requestBody:
         content:
           application/json:
@@ -244,12 +216,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-        404:
-          description: No user with the given userId
-
+        401:
+          $ref: '#/components/responses/Unauthorized'
   /api/activities/{activity-id}:
     get:
-      tags: [Activities]
+      tags:
+        - Activities
       parameters:
         - $ref: '#/components/parameters/ActivityIdPath'
       responses:
@@ -263,9 +235,13 @@ paths:
           description: The id is not a number
         404:
           description: No activity with that id
-
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
     delete:
-      tags: [Activities]
+      tags:
+        - Activities
       parameters:
         - $ref: '#/components/parameters/ActivityIdPath'
       responses:
@@ -273,9 +249,13 @@ paths:
           description: The activity has been deleted
         404:
           description: No activity with that id
-
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
     patch:
-      tags: [Activities]
+      tags:
+        - Activities
       parameters:
         - $ref: '#/components/parameters/ActivityIdPath'
       requestBody:
@@ -288,17 +268,17 @@ paths:
           description: The activity has been updated
         404:
           description: No activity with that id
-
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
 components:
-
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
-
   parameters:
-
     UserIdPath:
       in: path
       name: user-id
@@ -307,7 +287,6 @@ components:
       schema:
         type: integer
         example: 3232
-
     ActivityIdPath:
       in: path
       name: activity-id
@@ -316,7 +295,6 @@ components:
       schema:
         type: integer
         example: 1234
-
     EmailPath:
       in: path
       name: email
@@ -325,9 +303,7 @@ components:
       schema:
         type: string
         example: joe@soap.com
-
   schemas:
-
     User:
       type: object
       properties:
@@ -340,7 +316,6 @@ components:
         email:
           type: string
           example: joe@soap.com
-
     Activity:
       type: object
       properties:
@@ -359,14 +334,16 @@ components:
         started:
           type: string
           format: date-time
-          example: "2026-11-07T10:30:00.000Z"
+          example: '2026-11-07T10:30:00.000Z'
         userId:
           type: integer
           example: 3232
-
     RegisterRequest:
       type: object
-      required: [name, email, password]
+      required:
+        - name
+        - email
+        - password
       properties:
         name:
           type: string
@@ -378,10 +355,11 @@ components:
           type: string
           minLength: 8
           example: password123
-
     LoginRequest:
       type: object
-      required: [email, password]
+      required:
+        - email
+        - password
       properties:
         email:
           type: string
@@ -389,7 +367,6 @@ components:
         password:
           type: string
           example: password123
-
     AuthResponse:
       type: object
       properties:
@@ -398,10 +375,22 @@ components:
           example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
         user:
           $ref: '#/components/schemas/User'
-
     Error:
       type: object
       properties:
         error:
           type: string
           example: Invalid email or password
+  responses:
+    Unauthorized:
+      description: Missing, invalid or expired token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: You can only access your own data
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
