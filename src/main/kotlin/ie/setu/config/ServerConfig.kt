@@ -87,10 +87,7 @@ class ServerConfig {
         config.routes.get("/api/auth/me", authController::me)
         config.routes.post("/api/auth/logout", authController::logout)
 
-        config.routes.get("/api/users", userController::getAllUsers)
         config.routes.get("/api/users/{user-id}", userController::getUserByUserId)
-        config.routes.post("/api/users", userController::addUser)
-        config.routes.get("/api/users/email/{email}", userController::getUserByEmail)
         config.routes.delete("/api/users/{user-id}", userController::deleteUser)
         config.routes.patch("/api/users/{user-id}", userController::updateUser)
 
