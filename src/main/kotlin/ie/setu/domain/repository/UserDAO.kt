@@ -36,7 +36,6 @@ class UserDAO {
      * Adds a [user] to the Users table.
      * @return the id of the user following the add.
      */
-
     fun save(user: User) : Int?{
         return transaction {
             Users.insert {
@@ -46,10 +45,36 @@ class UserDAO {
         }
     }
 
+    /**
+     * Adds a user with a hashed password, used when someone registers.
+     * @return the id of the new user.
+     */
+    fun saveWithPassword(name: String, email: String, passwordHash: String): Int? {
+        return transaction {
+            Users.insert {
+                it[Users.name] = name
+                it[Users.email] = email
+                it[Users.passwordHash] = passwordHash
+            } get Users.id
+        }
+    }
+
     fun findByEmail(email: String) :User?{
         return transaction {
             Users.selectAll().where { Users.email eq email}
                 .map{mapToUser(it)}
+                .firstOrNull()
+        }
+    }
+
+    /**
+     * Finds the stored password hash for an email, used when someone logs in.
+     * @return the hash, or null if there is no user or they have no password.
+     */
+    fun findPasswordHashByEmail(email: String): String? {
+        return transaction {
+            Users.selectAll().where { Users.email eq email }
+                .map { it[Users.passwordHash] }
                 .firstOrNull()
         }
     }
@@ -69,6 +94,4 @@ class UserDAO {
             }
         }
     }
-
-
 }
