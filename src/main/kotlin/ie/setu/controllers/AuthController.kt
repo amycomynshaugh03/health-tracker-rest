@@ -1,0 +1,92 @@
+package ie.setu.controllers
+
+import ie.setu.domain.AuthResponse
+import ie.setu.domain.LoginRequest
+import ie.setu.domain.RegisterRequest
+import ie.setu.domain.repository.UserDAO
+import ie.setu.utils.BCryptPasswordHasher
+import ie.setu.utils.PasswordHasher
+import ie.setu.utils.TokenService
+import ie.setu.utils.jsonToObject
+import io.javalin.http.Context
+
+class AuthController(
+    private val userDao: UserDAO = UserDAO(),
+    private val passwordHasher: PasswordHasher = BCryptPasswordHasher(),
+    private val tokenService: TokenService = TokenService()
+) {
+
+    fun register(ctx: Context) {
+        val request: RegisterRequest = jsonToObject(ctx.body())
+
+        val error = validate(request)
+        if (error != null) {
+            ctx.status(400)
+            ctx.json(mapOf("error" to error))
+            return
+        }
+
+        val email = request.email.trim()
+        if (userDao.findByEmail(email) != null) {
+            ctx.status(409)
+            ctx.json(mapOf("error" to "Email is already registered"))
+            return
+        }
+
+        val userId = userDao.saveWithPassword(request.name.trim(), email, passwordHasher.hash(request.password))
+        val user = userId?.let { userDao.findById(it) }
+        if (user == null) {
+            ctx.status(500)
+            ctx.json(mapOf("error" to "Could not create user"))
+            return
+        }
+
+        ctx.status(201)
+        ctx.json(AuthResponse(tokenService.createToken(user.id), user))
+    }
+
+    fun login(ctx: Context) {
+        val request: LoginRequest = jsonToObject(ctx.body())
+        val email = request.email.trim()
+
+        val hash = userDao.findPasswordHashByEmail(email)
+        val user = userDao.findByEmail(email)
+
+        if (hash == null || user == null || !passwordHasher.matches(request.password, hash)) {
+            ctx.status(401)
+            ctx.json(mapOf("error" to "Invalid email or password"))
+            return
+        }
+
+        ctx.status(200)
+        ctx.json(AuthResponse(tokenService.createToken(user.id), user))
+    }
+
+    fun me(ctx: Context) {
+        val token = ctx.header("Authorization")?.removePrefix("Bearer ")?.trim()
+        val userId = token?.let { tokenService.userIdFrom(it) }
+        val user = userId?.let { userDao.findById(it) }
+
+        if (user == null) {
+            ctx.status(401)
+            ctx.json(mapOf("error" to "Not logged in"))
+            return
+        }
+
+        ctx.status(200)
+        ctx.json(user)
+    }
+
+    fun logout(ctx: Context) {
+        ctx.status(204)
+    }
+
+    private fun validate(request: RegisterRequest): String? =
+        when {
+            request.name.isBlank() -> "Name is required"
+            request.email.isBlank() -> "Email is required"
+            !request.email.contains("@") -> "Email is not valid"
+            request.password.length < 8 -> "Password must be at least 8 characters"
+            else -> null
+        }
+}
