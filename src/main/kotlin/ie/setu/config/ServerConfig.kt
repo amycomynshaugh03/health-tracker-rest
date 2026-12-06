@@ -2,6 +2,7 @@ package ie.setu.config
 
 import com.fasterxml.jackson.core.JsonProcessingException
 import ie.setu.controllers.ActivityController
+import ie.setu.controllers.AuthController
 import ie.setu.controllers.UserController
 import ie.setu.utils.jsonObjectMapper
 import io.javalin.Javalin
@@ -53,6 +54,12 @@ class ServerConfig {
     private fun registerRoutes(config: JavalinConfig) {
         val userController = UserController()
         val activityController = ActivityController()
+        val authController = AuthController()
+
+        config.routes.post("/api/auth/register", authController::register)
+        config.routes.post("/api/auth/login", authController::login)
+        config.routes.get("/api/auth/me", authController::me)
+        config.routes.post("/api/auth/logout", authController::logout)
 
         config.routes.get("/api/users", userController::getAllUsers)
         config.routes.get("/api/users/{user-id}", userController::getUserByUserId)

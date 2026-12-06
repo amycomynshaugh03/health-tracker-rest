@@ -2,6 +2,7 @@ package ie.setu.config
 
 import ie.setu.domain.db.Activities
 import ie.setu.domain.db.Users
+import ie.setu.utils.BCryptPasswordHasher
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.jetbrains.exposed.sql.Database
 import org.jetbrains.exposed.sql.SchemaUtils
@@ -14,6 +15,7 @@ class DbConfig {
 
     private val logger = KotlinLogging.logger {}
     private lateinit var dbConfig: Database
+    private val passwordHasher = BCryptPasswordHasher()
 
     fun getDbConnection(): Database {
 
@@ -50,6 +52,9 @@ class DbConfig {
                     user = PGUSER,
                     password = PGPASSWORD
                 )
+                transaction {
+                    SchemaUtils.createMissingTablesAndColumns(Users, Activities)
+                }
             }
 
             transaction {
@@ -80,13 +85,14 @@ class DbConfig {
             addActivity("Weights", 40.0, 300, 3)
             addActivity("Afternoon swim", 25.6, 280, 4)
         }
-        logger.info { "Local test data added: 5 users, 6 activities" }
+        logger.info { "Local test data added: 5 users, 6 activities (demo password: password123)" }
     }
 
     private fun addUser(userName: String, userEmail: String) {
         Users.insert {
             it[name] = userName
             it[email] = userEmail
+            it[passwordHash] = passwordHasher.hash("password123")
         }
     }
 
