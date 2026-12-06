@@ -4,13 +4,25 @@ import com.fasterxml.jackson.core.JsonProcessingException
 import ie.setu.controllers.ActivityController
 import ie.setu.controllers.AuthController
 import ie.setu.controllers.UserController
+import ie.setu.utils.TokenService
 import ie.setu.utils.jsonObjectMapper
 import io.javalin.Javalin
 import io.javalin.config.JavalinConfig
+import io.javalin.http.HandlerType
+import io.javalin.http.HttpResponseException
+import io.javalin.http.UnauthorizedResponse
 import io.javalin.json.JavalinJackson
 import io.javalin.plugin.bundled.CorsPlugin
 
 class ServerConfig {
+
+    private val tokenService = TokenService()
+
+    private val publicPaths = setOf(
+        "/api/auth/register",
+        "/api/auth/login",
+        "/api/auth/logout"
+    )
 
     fun startJavalinService(port: Int = getRemoteAssignedPort()): Javalin {
 
@@ -29,6 +41,20 @@ class ServerConfig {
                 }
             )
 
+            config.routes.before("/api/*") { ctx ->
+                if (ctx.method() == HandlerType.OPTIONS || ctx.path() in publicPaths) {
+                    return@before
+                }
+                val token = ctx.header("Authorization")?.removePrefix("Bearer ")?.trim()
+                val userId = token?.let { tokenService.userIdFrom(it) }
+                    ?: throw UnauthorizedResponse("Not logged in")
+                ctx.attribute("userId", userId)
+            }
+
+            config.routes.exception(HttpResponseException::class.java) { e, ctx ->
+                ctx.status(e.status)
+                ctx.json(mapOf("error" to e.message))
+            }
             config.routes.exception(NumberFormatException::class.java) { _, ctx ->
                 ctx.status(400)
                 ctx.json(mapOf("error" to "Id must be a number"))

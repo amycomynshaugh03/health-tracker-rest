@@ -2,7 +2,9 @@ package ie.setu.controllers
 
 import ie.setu.domain.User
 import ie.setu.domain.db.Users
+import ie.setu.domain.repository.UserDAO
 import ie.setu.helpers.ServerContainer
+import ie.setu.helpers.TestAuth
 import ie.setu.helpers.nonExistingEmail
 import ie.setu.helpers.populateUserTable
 import ie.setu.helpers.users
@@ -26,6 +28,7 @@ class UserControllerTest {
 
     private val app = ServerContainer.instance
     private val origin = "http://localhost:" + app.port()
+    private val token: String by lazy { TestAuth.register(origin, "user-tests-runner@test.com").token }
 
     companion object {
         @BeforeAll
@@ -65,9 +68,10 @@ class UserControllerTest {
         @Test
         fun `multiple users added to table can be retrieved successfully`() {
             transaction {
+                val usersBefore = UserDAO().getAll().size
                 val userDAO = populateUserTable()
 
-                assertEquals(3, userDAO.getAll().size)
+                assertEquals(usersBefore + 3, userDAO.getAll().size)
                 assertEquals(users[0].name, userDAO.findByEmail(users[0].email)?.name)
                 assertEquals(users[1].name, userDAO.findByEmail(users[1].email)?.name)
                 assertEquals(users[2].name, userDAO.findByEmail(users[2].email)?.name)
@@ -98,7 +102,7 @@ class UserControllerTest {
 
         @Test
         fun `add a user with invalid JSON returns 400 response`() {
-            val response = Unirest.post(origin + "/api/users").body("not json").asString()
+            val response = Unirest.post(origin + "/api/users").header("Authorization", "Bearer $token").body("not json").asString()
             assertEquals(400, response.status)
         }
     }
@@ -108,26 +112,26 @@ class UserControllerTest {
 
         @Test
         fun `get all users from the database returns 200 response`() {
-            val response = Unirest.get(origin + "/api/users").asString()
+            val response = Unirest.get(origin + "/api/users").header("Authorization", "Bearer $token").asString()
             assertEquals(200, response.status)
         }
 
         @Test
         fun `get user by id with a non-numeric id returns 400 response`() {
-            val response = Unirest.get(origin + "/api/users/abc").asString()
+            val response = Unirest.get(origin + "/api/users/abc").header("Authorization", "Bearer $token").asString()
             assertEquals(400, response.status)
         }
 
         @Test
         fun `get user by id when user does not exist returns 404 response`() {
             val id = Integer.MIN_VALUE
-            val retrieveResponse = Unirest.get(origin + "/api/users/${id}").asString()
+            val retrieveResponse = Unirest.get(origin + "/api/users/${id}").header("Authorization", "Bearer $token").asString()
             assertEquals(404, retrieveResponse.status)
         }
 
         @Test
         fun `get user by email when user does not exist returns 404 response`() {
-            val retrieveResponse = Unirest.get(origin + "/api/users/email/${nonExistingEmail}").asString()
+            val retrieveResponse = Unirest.get(origin + "/api/users/email/${nonExistingEmail}").header("Authorization", "Bearer $token").asString()
             assertEquals(404, retrieveResponse.status)
         }
     }
@@ -179,25 +183,25 @@ class UserControllerTest {
     }
 
     private fun addUser(name: String, email: String): HttpResponse<JsonNode> {
-        return Unirest.post(origin + "/api/users")
+        return Unirest.post(origin + "/api/users").header("Authorization", "Bearer $token")
             .body("{\"id\":0, \"name\":\"$name\", \"email\":\"$email\"}")
             .asJson()
     }
 
     private fun deleteUser(id: Int): HttpResponse<String> {
-        return Unirest.delete(origin + "/api/users/$id").asString()
+        return Unirest.delete(origin + "/api/users/$id").header("Authorization", "Bearer $token").asString()
     }
 
     private fun retrieveUserByEmail(email: String): HttpResponse<String> {
-        return Unirest.get(origin + "/api/users/email/${email}").asString()
+        return Unirest.get(origin + "/api/users/email/${email}").header("Authorization", "Bearer $token").asString()
     }
 
     private fun retrieveUserById(id: Int): HttpResponse<String> {
-        return Unirest.get(origin + "/api/users/${id}").asString()
+        return Unirest.get(origin + "/api/users/${id}").header("Authorization", "Bearer $token").asString()
     }
 
     private fun updateUser(id: Int, name: String, email: String): HttpResponse<JsonNode> {
-        return Unirest.patch(origin + "/api/users/$id")
+        return Unirest.patch(origin + "/api/users/$id").header("Authorization", "Bearer $token")
             .body("{\"id\":$id, \"name\":\"$name\", \"email\":\"$email\"}")
             .asJson()
     }

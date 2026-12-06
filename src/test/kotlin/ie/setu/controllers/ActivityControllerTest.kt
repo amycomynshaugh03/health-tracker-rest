@@ -1,6 +1,7 @@
 package ie.setu.controllers
 
 import ie.setu.helpers.ServerContainer
+import ie.setu.helpers.TestAuth
 import ie.setu.helpers.activities
 import ie.setu.helpers.updatedCalories
 import ie.setu.helpers.updatedDescription
@@ -31,6 +32,7 @@ class ActivityControllerTest {
 
     private val app = ServerContainer.instance
     private val origin = "http://localhost:" + app.port()
+    private val token: String by lazy { TestAuth.register(origin, "activity-tests-runner@test.com").token }
 
     companion object {
         @BeforeAll
@@ -78,7 +80,7 @@ class ActivityControllerTest {
 
         @Test
         fun `add an activity with missing fields returns 400 response`() {
-            val response = Unirest.post(origin + "/api/activities").body("{}").asString()
+            val response = Unirest.post(origin + "/api/activities").header("Authorization", "Bearer $token").body("{}").asString()
             assertEquals(400, response.status)
         }
     }
@@ -94,7 +96,7 @@ class ActivityControllerTest {
 
         @Test
         fun `get activity by id with a non-numeric id returns 400 response`() {
-            val response = Unirest.get(origin + "/api/activities/abc").asString()
+            val response = Unirest.get(origin + "/api/activities/abc").header("Authorization", "Bearer $token").asString()
             assertEquals(400, response.status)
         }
 
@@ -259,42 +261,42 @@ class ActivityControllerTest {
     }
 
     private fun addUser(name: String, email: String): HttpResponse<JsonNode> {
-        return Unirest.post(origin + "/api/users")
+        return Unirest.post(origin + "/api/users").header("Authorization", "Bearer $token")
             .body("{\"id\":0, \"name\":\"$name\", \"email\":\"$email\"}")
             .asJson()
     }
 
     private fun deleteUser(id: Int): HttpResponse<String> {
-        return Unirest.delete(origin + "/api/users/$id").asString()
+        return Unirest.delete(origin + "/api/users/$id").header("Authorization", "Bearer $token").asString()
     }
 
     private fun retrieveUserById(id: Int): HttpResponse<String> {
-        return Unirest.get(origin + "/api/users/${id}").asString()
+        return Unirest.get(origin + "/api/users/${id}").header("Authorization", "Bearer $token").asString()
     }
 
     private fun retrieveAllActivities(): HttpResponse<JsonNode> {
-        return Unirest.get(origin + "/api/activities").asJson()
+        return Unirest.get(origin + "/api/activities").header("Authorization", "Bearer $token").asJson()
     }
 
     private fun retrieveActivitiesByUserId(id: Int): HttpResponse<JsonNode> {
-        return Unirest.get(origin + "/api/users/${id}/activities").asJson()
+        return Unirest.get(origin + "/api/users/${id}/activities").header("Authorization", "Bearer $token").asJson()
     }
 
     private fun retrieveActivityByActivityId(id: Int): HttpResponse<JsonNode> {
-        return Unirest.get(origin + "/api/activities/${id}").asJson()
+        return Unirest.get(origin + "/api/activities/${id}").header("Authorization", "Bearer $token").asJson()
     }
 
     private fun deleteActivityByActivityId(id: Int): HttpResponse<String> {
-        return Unirest.delete(origin + "/api/activities/$id").asString()
+        return Unirest.delete(origin + "/api/activities/$id").header("Authorization", "Bearer $token").asString()
     }
 
     private fun deleteActivitiesByUserId(id: Int): HttpResponse<String> {
-        return Unirest.delete(origin + "/api/users/$id/activities").asString()
+        return Unirest.delete(origin + "/api/users/$id/activities").header("Authorization", "Bearer $token").asString()
     }
 
     private fun addActivity(description: String, duration: Double, calories: Int,
                             started: DateTime, userId: Int): HttpResponse<JsonNode> {
-        return Unirest.post(origin + "/api/activities")
+        return Unirest.post(origin + "/api/activities").header("Authorization", "Bearer $token")
             .body("""
                 {
                    "id":0,
@@ -310,7 +312,7 @@ class ActivityControllerTest {
 
     private fun updateActivity(id: Int, description: String, duration: Double, calories: Int,
                                started: DateTime, userId: Int): HttpResponse<JsonNode> {
-        return Unirest.patch(origin + "/api/activities/$id")
+        return Unirest.patch(origin + "/api/activities/$id").header("Authorization", "Bearer $token")
             .body("""
                 {
                   "id":$id,

@@ -3,6 +3,7 @@ package ie.setu.controllers
 import ie.setu.domain.AuthResponse
 import ie.setu.domain.User
 import ie.setu.domain.db.Users
+import ie.setu.domain.repository.UserDAO
 import ie.setu.helpers.ServerContainer
 import ie.setu.utils.jsonToObject
 import kong.unirest.core.HttpResponse
@@ -53,18 +54,17 @@ class AuthControllerTest {
             assertEquals("register-ok@test.com", auth.user.email)
             assertFalse(response.body.contains("password"))
 
-            deleteUser(auth.user.id)
+            deleteUser(auth)
         }
 
         @Test
         fun `registering with an email that already exists returns 409`() {
-            val first = register("Amy", "register-dup@test.com", "password123")
-            val auth: AuthResponse = jsonToObject(first.body)
+            val auth: AuthResponse = jsonToObject(register("Amy", "register-dup@test.com", "password123").body)
 
             val second = register("Amy Again", "register-dup@test.com", "password123")
             assertEquals(409, second.status)
 
-            deleteUser(auth.user.id)
+            deleteUser(auth)
         }
 
         @Test
@@ -73,7 +73,7 @@ class AuthControllerTest {
 
             assertEquals(409, register("Amy", "Register-Case@Test.com", "password123").status)
 
-            deleteUser(auth.user.id)
+            deleteUser(auth)
         }
 
         @Test
@@ -104,7 +104,7 @@ class AuthControllerTest {
             assertEquals(200, response.status)
             assertTrue(jsonToObject<AuthResponse>(response.body).token.isNotBlank())
 
-            deleteUser(auth.user.id)
+            deleteUser(auth)
         }
 
         @Test
@@ -113,7 +113,7 @@ class AuthControllerTest {
 
             assertEquals(200, login("login-case@test.com", "password123").status)
 
-            deleteUser(auth.user.id)
+            deleteUser(auth)
         }
 
         @Test
@@ -122,7 +122,7 @@ class AuthControllerTest {
 
             assertEquals(401, login("login-wrong@test.com", "wrongpassword").status)
 
-            deleteUser(auth.user.id)
+            deleteUser(auth)
         }
 
         @Test
@@ -132,14 +132,13 @@ class AuthControllerTest {
 
         @Test
         fun `logging in as a user with no password returns 401`() {
-            val created = Unirest.post("$origin/api/users")
-                .body("""{"id":0, "name":"No Password", "email":"login-nopass@test.com"}""")
-                .asString()
-            val user: User = jsonToObject(created.body)
+            val userId = transaction {
+                UserDAO().save(User(id = 0, name = "No Password", email = "login-nopass@test.com"))!!
+            }
 
             assertEquals(401, login("login-nopass@test.com", "password123").status)
 
-            deleteUser(user.id)
+            transaction { UserDAO().delete(userId) }
         }
     }
 
@@ -156,7 +155,7 @@ class AuthControllerTest {
             assertEquals(200, response.status)
             assertEquals("me-ok@test.com", jsonToObject<User>(response.body).email)
 
-            deleteUser(auth.user.id)
+            deleteUser(auth)
         }
 
         @Test
@@ -192,7 +191,9 @@ class AuthControllerTest {
             .body("""{"email":"$email","password":"$password"}""")
             .asString()
 
-    private fun deleteUser(id: Int) {
-        Unirest.delete("$origin/api/users/$id").asString()
+    private fun deleteUser(auth: AuthResponse) {
+        Unirest.delete("$origin/api/users/${auth.user.id}")
+            .header("Authorization", "Bearer ${auth.token}")
+            .asString()
     }
 }
