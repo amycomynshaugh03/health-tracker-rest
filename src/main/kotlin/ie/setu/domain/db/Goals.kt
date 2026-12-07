@@ -1,0 +1,19 @@
+package ie.setu.domain.db
+
+import ie.setu.domain.GoalMeasure
+import org.jetbrains.exposed.sql.ReferenceOption
+import org.jetbrains.exposed.sql.Table
+import org.jetbrains.exposed.sql.jodatime.date
+
+object Goals : Table("goals") {
+    val id = integer("id").autoIncrement()
+    val title = varchar("title", 100)
+    val measure = enumerationByName("measure", 20, GoalMeasure::class)
+    val target = double("target")
+    val startDate = date("start_date")
+    val endDate = date("end_date")
+    val userId = integer("user_id").references(Users.id, onDelete = ReferenceOption.CASCADE)
+
+    override val primaryKey = PrimaryKey(Goals.id, name = "PK_Goals_ID")
+
+}
