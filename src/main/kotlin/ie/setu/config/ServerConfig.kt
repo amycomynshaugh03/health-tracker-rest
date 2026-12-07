@@ -3,6 +3,7 @@ package ie.setu.config
 import com.fasterxml.jackson.core.JsonProcessingException
 import ie.setu.controllers.ActivityController
 import ie.setu.controllers.AuthController
+import ie.setu.controllers.GoalController
 import ie.setu.controllers.UserController
 import ie.setu.utils.TokenService
 import ie.setu.utils.jsonObjectMapper
@@ -81,6 +82,7 @@ class ServerConfig {
         val userController = UserController()
         val activityController = ActivityController()
         val authController = AuthController()
+        val goalController = GoalController()
 
         config.routes.post("/api/auth/register", authController::register)
         config.routes.post("/api/auth/login", authController::login)
@@ -98,6 +100,12 @@ class ServerConfig {
         config.routes.delete("/api/activities/{activity-id}", activityController::deleteActivityByActivityId)
         config.routes.get("/api/users/{user-id}/activities", activityController::getActivitiesByUserId)
         config.routes.delete("/api/users/{user-id}/activities", activityController::deleteActivityByUserId)
+
+        config.routes.get("/api/goals", goalController::getMyGoals)
+        config.routes.post("/api/goals", goalController::addGoal)
+        config.routes.get("/api/goals/{goal-id}", goalController::getGoal)
+        config.routes.patch("/api/goals/{goal-id}", goalController::updateGoal)
+        config.routes.delete("/api/goals/{goal-id}", goalController::deleteGoal)
     }
 
     private fun getRemoteAssignedPort(): Int {
