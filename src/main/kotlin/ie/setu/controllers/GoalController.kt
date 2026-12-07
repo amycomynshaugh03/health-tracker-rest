@@ -1,0 +1,90 @@
+package ie.setu.controllers
+
+import ie.setu.domain.Goal
+import ie.setu.domain.repository.GoalDAO
+import ie.setu.domain.repository.UserDAO
+import ie.setu.utils.currentUserId
+import ie.setu.utils.jsonToObject
+import ie.setu.utils.requireOwner
+import io.javalin.http.BadRequestResponse
+import io.javalin.http.Context
+import org.joda.time.DateTime
+
+class GoalController(
+    private val userDao: UserDAO = UserDAO(),
+    private val goalDAO: GoalDAO = GoalDAO()
+) {
+
+    fun getMyGoals(ctx: Context) {
+        val today = DateTime.now().withTimeAtStartOfDay()
+        val goals = goalDAO.findByUserId(ctx.currentUserId())
+        val filtered = when (ctx.queryParam("status")) {
+            null -> goals
+            "current" -> goals.filter { !it.endDate.isBefore(today) }
+            "previous" -> goals.filter { it.endDate.isBefore(today) }
+            else -> throw BadRequestResponse("Status must be current or previous")
+        }
+        ctx.status(200)
+        ctx.json(filtered)
+    }
+
+    fun getGoal(ctx: Context) {
+        val goal = findOwnGoal(ctx) ?: return
+        ctx.status(200)
+        ctx.json(goal)
+    }
+
+    fun addGoal(ctx: Context) {
+        val goal: Goal = jsonToObject(ctx.body())
+        goal.userId = ctx.currentUserId()
+        validate(goal)
+
+        if (userDao.findById(goal.userId) == null) {
+            ctx.status(404)
+            return
+        }
+        goal.id = goalDAO.save(goal)
+        ctx.status(201)
+        ctx.json(goal)
+    }
+
+    fun updateGoal(ctx: Context) {
+        val existing = findOwnGoal(ctx) ?: return
+        val updates: Goal = jsonToObject(ctx.body())
+        validate(updates)
+
+        goalDAO.update(existing.id, updates)
+        ctx.status(204)
+    }
+
+    fun deleteGoal(ctx: Context) {
+        val goal = findOwnGoal(ctx) ?: return
+        goalDAO.delete(goal.id)
+        ctx.status(204)
+    }
+
+    private fun findOwnGoal(ctx: Context): Goal? {
+        val goal = goalDAO.findById(ctx.pathParam("goal-id").toInt())
+        if (goal == null) {
+            ctx.status(404)
+            return null
+        }
+        ctx.requireOwner(goal.userId)
+        return goal
+    }
+
+    private fun validate(goal: Goal) {
+        if (goal.title.isBlank()) {
+            throw BadRequestResponse("Title is required")
+        }
+        if (goal.title.length > 100) {
+            throw BadRequestResponse("Title must be 100 characters or less")
+        }
+        if (goal.target <= 0) {
+            throw BadRequestResponse("Target must be more than 0")
+        }
+        if (goal.endDate.isBefore(goal.startDate)) {
+            throw BadRequestResponse("End date can't be before the start date")
+        }
+    }
+}

@@ -1,6 +1,6 @@
 openapi: 3.0.0
 info:
-  version: 1.2.0
+  version: 1.3.0
   title: Health Tracker API
   description: This API provides endpoints for user accounts and CRUD operations on the Health Tracker data.
   contact:
@@ -272,6 +272,124 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         403:
           $ref: '#/components/responses/Forbidden'
+  /api/goals:
+    get:
+      tags:
+        - Goals
+      description: The logged in user's goals, sorted by end date
+      parameters:
+        - in: query
+          name: status
+          description: current = goals that have not ended yet, previous = goals that have ended. Leave out for all goals
+          required: false
+          schema:
+            type: string
+            enum:
+              - current
+              - previous
+      responses:
+        200:
+          description: A list of goals, empty if there are none
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Goal'
+        400:
+          description: Unknown status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags:
+        - Goals
+      description: Add a goal for the logged in user. Any userId in the body is ignored
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Goal'
+      responses:
+        201:
+          description: The goal has been created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Goal'
+        400:
+          description: Blank title, target of 0 or less, end date before start date, unknown measure or missing fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+  /api/goals/{goal-id}:
+    get:
+      tags:
+        - Goals
+      parameters:
+        - $ref: '#/components/parameters/GoalIdPath'
+      responses:
+        200:
+          description: A specific goal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Goal'
+        400:
+          description: The id is not a number
+        404:
+          description: No goal with that id
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
+    patch:
+      tags:
+        - Goals
+      parameters:
+        - $ref: '#/components/parameters/GoalIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Goal'
+      responses:
+        204:
+          description: The goal has been updated
+        400:
+          description: Invalid goal details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        404:
+          description: No goal with that id
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
+    delete:
+      tags:
+        - Goals
+      parameters:
+        - $ref: '#/components/parameters/GoalIdPath'
+      responses:
+        204:
+          description: The goal has been deleted
+        404:
+          description: No goal with that id
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
 components:
   securitySchemes:
     bearerAuth:
@@ -295,6 +413,14 @@ components:
       schema:
         type: integer
         example: 1234
+    GoalIdPath:
+      in: path
+      name: goal-id
+      description: Goal id path parameter
+      required: true
+      schema:
+        type: integer
+        example: 12
     EmailPath:
       in: path
       name: email
@@ -335,6 +461,45 @@ components:
           type: string
           format: date-time
           example: '2026-11-07T10:30:00.000Z'
+        userId:
+          type: integer
+          example: 3232
+    Goal:
+      type: object
+      required:
+        - title
+        - measure
+        - target
+        - startDate
+        - endDate
+      properties:
+        id:
+          type: integer
+          example: 12
+        title:
+          type: string
+          example: Run 300 minutes
+        measure:
+          type: string
+          description: DURATION = minutes, CALORIES = calories, COUNT = number of activities
+          enum:
+            - DURATION
+            - CALORIES
+            - COUNT
+          example: DURATION
+        target:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          example: 300
+        startDate:
+          type: string
+          format: date
+          example: '2026-12-01'
+        endDate:
+          type: string
+          format: date
+          example: '2026-12-31'
         userId:
           type: integer
           example: 3232
