@@ -109,6 +109,13 @@ class GoalControllerTest {
             val response = Unirest.post("$origin/api/goals").body(goalJson()).asString()
             assertEquals(401, response.status)
         }
+
+        @Test
+        fun `adding a goal with a title over 100 characters returns 400`() {
+            val me = newUser("goal-long-title")
+            assertEquals(400, addGoal(me.token, goalJson(title = "a".repeat(101))).status)
+            deleteUser(me)
+        }
     }
 
     @Nested

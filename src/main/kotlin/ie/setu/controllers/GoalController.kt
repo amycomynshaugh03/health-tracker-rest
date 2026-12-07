@@ -77,6 +77,9 @@ class GoalController(
         if (goal.title.isBlank()) {
             throw BadRequestResponse("Title is required")
         }
+        if (goal.title.length > 100) {
+            throw BadRequestResponse("Title must be 100 characters or less")
+        }
         if (goal.target <= 0) {
             throw BadRequestResponse("Target must be more than 0")
         }
