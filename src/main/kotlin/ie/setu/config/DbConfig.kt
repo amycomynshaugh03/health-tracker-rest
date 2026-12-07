@@ -1,6 +1,8 @@
 package ie.setu.config
 
+import ie.setu.domain.GoalMeasure
 import ie.setu.domain.db.Activities
+import ie.setu.domain.db.Goals
 import ie.setu.domain.db.Users
 import ie.setu.utils.BCryptPasswordHasher
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -40,6 +42,7 @@ class DbConfig {
                 transaction {
                     SchemaUtils.create(Users)
                     SchemaUtils.create(Activities)
+                    SchemaUtils.create(Goals)
                 }
                 populateLocalTestData()
             } else {
@@ -53,7 +56,7 @@ class DbConfig {
                     password = PGPASSWORD
                 )
                 transaction {
-                    SchemaUtils.createMissingTablesAndColumns(Users, Activities)
+                    SchemaUtils.createMissingTablesAndColumns(Users, Activities, Goals)
                 }
             }
 
@@ -84,8 +87,13 @@ class DbConfig {
             addActivity("Morning run", 45.5, 400, 3)
             addActivity("Weights", 40.0, 300, 3)
             addActivity("Afternoon swim", 25.6, 280, 4)
+
+            addGoal("Exercise 300 minutes this month", GoalMeasure.DURATION, 300.0, 6, 24, 3)
+            addGoal("Burn 1500 calories", GoalMeasure.CALORIES, 1500.0, 3, 4, 3)
+            addGoal("Log 5 workouts", GoalMeasure.COUNT, 5.0, 40, -10, 3)
+            addGoal("Yoga twice a week", GoalMeasure.COUNT, 2.0, 2, 5, 1)
         }
-        logger.info { "Local test data added: 5 users, 6 activities (demo password: password123)" }
+        logger.info { "Local test data added: 5 users, 6 activities, 4 goals (demo password: password123)" }
     }
 
     private fun addUser(userName: String, userEmail: String) {
@@ -104,6 +112,19 @@ class DbConfig {
             it[calories] = activityCalories
             it[started] = DateTime.now()
             it[userId] = activityUserId
+        }
+    }
+
+    private fun addGoal(goalTitle: String, goalMeasure: GoalMeasure, goalTarget: Double,
+                        startDaysAgo: Int, endInDays: Int, goalUserId: Int) {
+        val today = DateTime.now().withTimeAtStartOfDay()
+        Goals.insert {
+            it[title] = goalTitle
+            it[measure] = goalMeasure
+            it[target] = goalTarget
+            it[startDate] = today.minusDays(startDaysAgo)
+            it[endDate] = today.plusDays(endInDays)
+            it[userId] = goalUserId
         }
     }
 }
