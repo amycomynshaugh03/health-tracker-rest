@@ -9,6 +9,9 @@ class StreakCalculator(private val clock: Clock = Clock.systemDefaultZone()) {
     fun activeDays(activities: List<Activity>): List<LocalDate> =
         activities.map { dayOf(it) }.distinct().sorted()
 
+    fun isActiveToday(activities: List<Activity>): Boolean =
+        LocalDate.now(clock) in activeDays(activities)
+
     fun currentStreak(activities: List<Activity>): Int {
         val days = activeDays(activities).toSet()
         val today = LocalDate.now(clock)
