@@ -3,7 +3,9 @@ package ie.setu.services
 import ie.setu.domain.Activity
 import org.joda.time.DateTime
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import java.time.Clock
@@ -75,6 +77,20 @@ class StreakCalculatorTest {
         fun `activities in any order give the same streak`() {
             val activities = listOf(activityOn("2026-12-10"), activityOn("2026-12-08"), activityOn("2026-12-09"))
             assertEquals(3, calculator.currentStreak(activities))
+        }
+    }
+
+    @Nested
+    inner class ActiveToday {
+
+        @Test
+        fun `an activity today means active today`() {
+            assertTrue(calculator.isActiveToday(listOf(activityOn("2026-12-10"))))
+        }
+
+        @Test
+        fun `an activity only yesterday means not active today`() {
+            assertFalse(calculator.isActiveToday(listOf(activityOn("2026-12-09"))))
         }
     }
 

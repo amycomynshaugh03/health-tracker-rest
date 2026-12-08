@@ -1,6 +1,6 @@
 openapi: 3.0.0
 info:
-  version: 1.3.0
+  version: 1.4.0
   title: Health Tracker API
   description: This API provides endpoints for user accounts and CRUD operations on the Health Tracker data.
   contact:
@@ -390,6 +390,36 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         403:
           $ref: '#/components/responses/Forbidden'
+  /api/streaks:
+    get:
+      tags:
+        - Streaks
+      description: The logged in user's current streak, best streak and whether they have been active today. A day counts if it has at least one activity
+      responses:
+        200:
+          description: The streak summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StreakSummary'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+  /api/badges:
+    get:
+      tags:
+        - Streaks
+      description: Every badge, with whether the logged in user has earned it and when
+      responses:
+        200:
+          description: All 7 badges, earned and locked
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BadgeStatus'
+        401:
+          $ref: '#/components/responses/Unauthorized'
 components:
   securitySchemes:
     bearerAuth:
@@ -503,6 +533,49 @@ components:
         userId:
           type: integer
           example: 3232
+    StreakSummary:
+      type: object
+      properties:
+        current:
+          type: integer
+          description: Days in a row up to today, or up to yesterday if nothing is logged yet today
+          example: 3
+        best:
+          type: integer
+          description: The longest run of days in a row ever
+          example: 5
+        activeToday:
+          type: boolean
+          example: true
+    BadgeStatus:
+      type: object
+      properties:
+        id:
+          type: string
+          enum:
+            - FIRST_STEP
+            - STREAK_3
+            - STREAK_7
+            - STREAK_30
+            - ACTIVITIES_10
+            - ACTIVITIES_50
+            - CALORIES_1000
+          example: STREAK_3
+        title:
+          type: string
+          example: On a roll
+        description:
+          type: string
+          example: Be active 3 days in a row
+        earned:
+          type: boolean
+          example: true
+        earnedOn:
+          type: string
+          format: date
+          nullable: true
+          description: The day the badge was earned, or null if it is still locked
+          example: '2026-12-08'
     RegisterRequest:
       type: object
       required:
