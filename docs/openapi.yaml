@@ -1,6 +1,6 @@
 openapi: 3.0.0
 info:
-  version: 1.4.0
+  version: 1.5.0
   title: Health Tracker API
   description: This API provides endpoints for user accounts and CRUD operations on the Health Tracker data.
   contact:
@@ -390,6 +390,28 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         403:
           $ref: '#/components/responses/Forbidden'
+  /api/goals/{goal-id}/progress:
+    get:
+      tags:
+        - Goals
+      description: How far along a goal is, worked out from the activities between its start and end dates
+      parameters:
+        - $ref: '#/components/parameters/GoalIdPath'
+      responses:
+        200:
+          description: The goal's progress
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoalProgress'
+        400:
+          description: The id is not a number
+        404:
+          description: No goal with that id
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
   /api/streaks:
     get:
       tags:
@@ -533,6 +555,49 @@ components:
         userId:
           type: integer
           example: 3232
+    GoalProgress:
+      type: object
+      properties:
+        goalId:
+          type: integer
+          example: 12
+        current:
+          type: number
+          description: Total minutes, calories or number of activities between the goal's dates
+          example: 100
+        target:
+          type: number
+          example: 200
+        percentComplete:
+          type: number
+          description: Can go over 100
+          example: 50
+        remaining:
+          type: number
+          example: 100
+        daysLeft:
+          type: integer
+          description: Days left including today, 0 once the goal has ended
+          example: 11
+        requiredPerDay:
+          type: number
+          description: Amount needed each day to hit the target in time
+          example: 9.1
+        status:
+          type: string
+          enum:
+            - NOT_STARTED
+            - ON_TRACK
+            - BEHIND
+            - COMPLETED
+            - MISSED
+          example: ON_TRACK
+        predictedFinish:
+          type: string
+          format: date
+          nullable: true
+          description: Predicted finish date from the average per day so far. Null if nothing is logged yet or the goal is not running
+          example: '2026-12-20'
     StreakSummary:
       type: object
       properties:
