@@ -108,6 +108,7 @@ class ServerConfig {
         config.routes.get("/api/goals/{goal-id}", goalController::getGoal)
         config.routes.patch("/api/goals/{goal-id}", goalController::updateGoal)
         config.routes.delete("/api/goals/{goal-id}", goalController::deleteGoal)
+        config.routes.get("/api/goals/{goal-id}/progress", goalController::getGoalProgress)
 
         config.routes.get("/api/streaks", streakController::getMyStreak)
         config.routes.get("/api/badges", streakController::getMyBadges)
