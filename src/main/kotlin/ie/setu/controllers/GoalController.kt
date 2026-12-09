@@ -1,8 +1,10 @@
 package ie.setu.controllers
 
 import ie.setu.domain.Goal
+import ie.setu.domain.repository.ActivityDAO
 import ie.setu.domain.repository.GoalDAO
 import ie.setu.domain.repository.UserDAO
+import ie.setu.services.ProgressCalculator
 import ie.setu.utils.currentUserId
 import ie.setu.utils.jsonToObject
 import ie.setu.utils.requireOwner
@@ -12,7 +14,9 @@ import org.joda.time.DateTime
 
 class GoalController(
     private val userDao: UserDAO = UserDAO(),
-    private val goalDAO: GoalDAO = GoalDAO()
+    private val goalDAO: GoalDAO = GoalDAO(),
+    private val activityDAO: ActivityDAO = ActivityDAO(),
+    private val progressCalculator: ProgressCalculator = ProgressCalculator()
 ) {
 
     fun getMyGoals(ctx: Context) {
@@ -32,6 +36,13 @@ class GoalController(
         val goal = findOwnGoal(ctx) ?: return
         ctx.status(200)
         ctx.json(goal)
+    }
+
+    fun getGoalProgress(ctx: Context) {
+        val goal = findOwnGoal(ctx) ?: return
+        val activities = activityDAO.findByUserId(goal.userId)
+        ctx.status(200)
+        ctx.json(progressCalculator.calculate(goal, activities))
     }
 
     fun addGoal(ctx: Context) {
