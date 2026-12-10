@@ -1,6 +1,6 @@
 openapi: 3.0.0
 info:
-  version: 1.5.0
+  version: 1.6.0
   title: Health Tracker API
   description: This API provides endpoints for user accounts and CRUD operations on the Health Tracker data.
   contact:
@@ -412,6 +412,61 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         403:
           $ref: '#/components/responses/Forbidden'
+  /api/goals/{goal-id}/timeline:
+    get:
+      tags:
+        - Dashboard
+      description: One point for each day of a goal, with the actual running total, the required pace and the predicted line, for the goal chart
+      parameters:
+        - $ref: '#/components/parameters/GoalIdPath'
+      responses:
+        200:
+          description: The goal's timeline
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoalTimeline'
+        400:
+          description: The id is not a number
+        404:
+          description: No goal with that id
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
+  /api/dashboard/activity:
+    get:
+      tags:
+        - Dashboard
+      description: Minutes, calories and number of activities for each of the last 7, 30 or 90 days, oldest first and ending today. Days with nothing logged are 0
+      parameters:
+        - in: query
+          name: days
+          required: false
+          schema:
+            type: integer
+            enum:
+              - 7
+              - 30
+              - 90
+            default: 7
+      responses:
+        200:
+          description: One entry per day
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DailyActivity'
+        400:
+          description: Days is not 7, 30 or 90
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        401:
+          $ref: '#/components/responses/Unauthorized'
   /api/streaks:
     get:
       tags:
@@ -598,6 +653,66 @@ components:
           nullable: true
           description: Predicted finish date from the average per day so far. Null if nothing is logged yet or the goal is not running
           example: '2026-12-20'
+    DailyActivity:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+          example: '2026-12-10'
+        minutes:
+          type: number
+          example: 45.5
+        calories:
+          type: integer
+          example: 350
+        count:
+          type: integer
+          example: 2
+    TimelinePoint:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+          example: '2026-12-10'
+        actual:
+          type: number
+          nullable: true
+          description: Running total up to this day. Null for days after today
+          example: 80
+        required:
+          type: number
+          description: Where you need to be on this day to hit the target evenly
+          example: 100
+        predicted:
+          type: number
+          nullable: true
+          description: Where you will be at your current pace. Only from today onwards while the goal is running
+          example: 80
+    GoalTimeline:
+      type: object
+      properties:
+        goalId:
+          type: integer
+          example: 12
+        title:
+          type: string
+          example: Run 300 minutes
+        measure:
+          type: string
+          enum:
+            - DURATION
+            - CALORIES
+            - COUNT
+          example: DURATION
+        target:
+          type: number
+          example: 300
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimelinePoint'
     StreakSummary:
       type: object
       properties:
