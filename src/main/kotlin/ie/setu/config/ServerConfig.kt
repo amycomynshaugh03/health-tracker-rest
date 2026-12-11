@@ -3,6 +3,7 @@ package ie.setu.config
 import com.fasterxml.jackson.core.JsonProcessingException
 import ie.setu.controllers.ActivityController
 import ie.setu.controllers.AuthController
+import ie.setu.controllers.DashboardController
 import ie.setu.controllers.GoalController
 import ie.setu.controllers.StreakController
 import ie.setu.controllers.UserController
@@ -85,6 +86,7 @@ class ServerConfig {
         val authController = AuthController()
         val goalController = GoalController()
         val streakController = StreakController()
+        val dashboardController =  DashboardController()
 
         config.routes.post("/api/auth/register", authController::register)
         config.routes.post("/api/auth/login", authController::login)
@@ -106,12 +108,15 @@ class ServerConfig {
         config.routes.get("/api/goals", goalController::getMyGoals)
         config.routes.post("/api/goals", goalController::addGoal)
         config.routes.get("/api/goals/{goal-id}", goalController::getGoal)
+        config.routes.get("/api/goals/{goal-id}/progress", goalController::getGoalProgress)
+        config.routes.get("/api/goals/{goal-id}/timeline", goalController::getGoalTimeline)
         config.routes.patch("/api/goals/{goal-id}", goalController::updateGoal)
         config.routes.delete("/api/goals/{goal-id}", goalController::deleteGoal)
-        config.routes.get("/api/goals/{goal-id}/progress", goalController::getGoalProgress)
 
         config.routes.get("/api/streaks", streakController::getMyStreak)
         config.routes.get("/api/badges", streakController::getMyBadges)
+
+        config.routes.get("/api/dashboard/activity", dashboardController::getActivityChart)
     }
 
     private fun getRemoteAssignedPort(): Int {

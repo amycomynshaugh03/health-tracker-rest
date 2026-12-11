@@ -4,6 +4,7 @@ import ie.setu.domain.Goal
 import ie.setu.domain.repository.ActivityDAO
 import ie.setu.domain.repository.GoalDAO
 import ie.setu.domain.repository.UserDAO
+import ie.setu.services.DashboardCalculator
 import ie.setu.services.ProgressCalculator
 import ie.setu.utils.currentUserId
 import ie.setu.utils.jsonToObject
@@ -16,7 +17,8 @@ class GoalController(
     private val userDao: UserDAO = UserDAO(),
     private val goalDAO: GoalDAO = GoalDAO(),
     private val activityDAO: ActivityDAO = ActivityDAO(),
-    private val progressCalculator: ProgressCalculator = ProgressCalculator()
+    private val progressCalculator: ProgressCalculator = ProgressCalculator(),
+    private val dashboardCalculator: DashboardCalculator = DashboardCalculator()
 ) {
 
     fun getMyGoals(ctx: Context) {
@@ -43,6 +45,13 @@ class GoalController(
         val activities = activityDAO.findByUserId(goal.userId)
         ctx.status(200)
         ctx.json(progressCalculator.calculate(goal, activities))
+    }
+
+    fun getGoalTimeline(ctx: Context) {
+        val goal = findOwnGoal(ctx) ?: return
+        val activities = activityDAO.findByUserId(goal.userId)
+        ctx.status(200)
+        ctx.json(dashboardCalculator.goalTimeline(goal, activities))
     }
 
     fun addGoal(ctx: Context) {
