@@ -8,6 +8,7 @@ import ie.setu.services.BadgeCalculator
 import ie.setu.services.StreakCalculator
 import ie.setu.utils.currentUserId
 import io.javalin.http.Context
+import io.javalin.http.HttpStatus
 
 class StreakController(
     private val activityDAO: ActivityDAO = ActivityDAO(),
@@ -22,7 +23,7 @@ class StreakController(
             best = streakCalculator.bestStreak(activities),
             activeToday = streakCalculator.isActiveToday(activities)
         )
-        ctx.status(200)
+        ctx.status(HttpStatus.OK)
         ctx.json(summary)
     }
 
@@ -39,7 +40,7 @@ class StreakController(
                 earnedOn = earnedBadge?.earnedOn?.toString()
             )
         }
-        ctx.status(200)
+        ctx.status(HttpStatus.OK)
         ctx.json(badges)
     }
 }

@@ -11,6 +11,7 @@ import ie.setu.utils.jsonToObject
 import ie.setu.utils.requireOwner
 import io.javalin.http.BadRequestResponse
 import io.javalin.http.Context
+import io.javalin.http.HttpStatus
 import org.joda.time.DateTime
 
 class GoalController(
@@ -30,27 +31,27 @@ class GoalController(
             "previous" -> goals.filter { it.endDate.isBefore(today) }
             else -> throw BadRequestResponse("Status must be current or previous")
         }
-        ctx.status(200)
+        ctx.status(HttpStatus.OK)
         ctx.json(filtered)
     }
 
     fun getGoal(ctx: Context) {
         val goal = findOwnGoal(ctx) ?: return
-        ctx.status(200)
+        ctx.status(HttpStatus.OK)
         ctx.json(goal)
     }
 
     fun getGoalProgress(ctx: Context) {
         val goal = findOwnGoal(ctx) ?: return
         val activities = activityDAO.findByUserId(goal.userId)
-        ctx.status(200)
+        ctx.status(HttpStatus.OK)
         ctx.json(progressCalculator.calculate(goal, activities))
     }
 
     fun getGoalTimeline(ctx: Context) {
         val goal = findOwnGoal(ctx) ?: return
         val activities = activityDAO.findByUserId(goal.userId)
-        ctx.status(200)
+        ctx.status(HttpStatus.OK)
         ctx.json(dashboardCalculator.goalTimeline(goal, activities))
     }
 
@@ -60,11 +61,11 @@ class GoalController(
         validate(goal)
 
         if (userDao.findById(goal.userId) == null) {
-            ctx.status(404)
+            ctx.status(HttpStatus.NOT_FOUND)
             return
         }
         goal.id = goalDAO.save(goal)
-        ctx.status(201)
+        ctx.status(HttpStatus.CREATED)
         ctx.json(goal)
     }
 
@@ -74,19 +75,19 @@ class GoalController(
         validate(updates)
 
         goalDAO.update(existing.id, updates)
-        ctx.status(204)
+        ctx.status(HttpStatus.NO_CONTENT)
     }
 
     fun deleteGoal(ctx: Context) {
         val goal = findOwnGoal(ctx) ?: return
         goalDAO.delete(goal.id)
-        ctx.status(204)
+        ctx.status(HttpStatus.NO_CONTENT)
     }
 
     private fun findOwnGoal(ctx: Context): Goal? {
         val goal = goalDAO.findById(ctx.pathParam("goal-id").toInt())
         if (goal == null) {
-            ctx.status(404)
+            ctx.status(HttpStatus.NOT_FOUND)
             return null
         }
         ctx.requireOwner(goal.userId)

@@ -5,6 +5,7 @@ import ie.setu.services.DashboardCalculator
 import ie.setu.utils.currentUserId
 import io.javalin.http.BadRequestResponse
 import io.javalin.http.Context
+import io.javalin.http.HttpStatus
 
 class DashboardController(
     private val activityDAO: ActivityDAO = ActivityDAO(),
@@ -19,7 +20,7 @@ class DashboardController(
             throw BadRequestResponse("Days must be 7, 30 or 90")
         }
         val activities = activityDAO.findByUserId(ctx.currentUserId())
-        ctx.status(200)
+        ctx.status(HttpStatus.OK)
         ctx.json(dashboardCalculator.dailyActivity(activities, days))
     }
 }

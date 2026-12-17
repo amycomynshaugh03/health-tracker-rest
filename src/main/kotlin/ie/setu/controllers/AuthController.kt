@@ -9,6 +9,7 @@ import ie.setu.utils.PasswordHasher
 import ie.setu.utils.TokenService
 import ie.setu.utils.jsonToObject
 import io.javalin.http.Context
+import io.javalin.http.HttpStatus
 
 class AuthController(
     private val userDao: UserDAO = UserDAO(),
@@ -21,14 +22,14 @@ class AuthController(
 
         val error = validate(request)
         if (error != null) {
-            ctx.status(400)
+            ctx.status(HttpStatus.BAD_REQUEST)
             ctx.json(mapOf("error" to error))
             return
         }
 
         val email = request.email.trim().lowercase()
         if (userDao.findByEmail(email) != null) {
-            ctx.status(409)
+            ctx.status(HttpStatus.CONFLICT)
             ctx.json(mapOf("error" to "Email is already registered"))
             return
         }
@@ -36,12 +37,12 @@ class AuthController(
         val userId = userDao.saveWithPassword(request.name.trim(), email, passwordHasher.hash(request.password))
         val user = userId?.let { userDao.findById(it) }
         if (user == null) {
-            ctx.status(500)
+            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR)
             ctx.json(mapOf("error" to "Could not create user"))
             return
         }
 
-        ctx.status(201)
+        ctx.status(HttpStatus.CREATED)
         ctx.json(AuthResponse(tokenService.createToken(user.id), user))
     }
 
@@ -53,12 +54,12 @@ class AuthController(
         val user = userDao.findByEmail(email)
 
         if (hash == null || user == null || !passwordHasher.matches(request.password, hash)) {
-            ctx.status(401)
+            ctx.status(HttpStatus.UNAUTHORIZED)
             ctx.json(mapOf("error" to "Invalid email or password"))
             return
         }
 
-        ctx.status(200)
+        ctx.status(HttpStatus.OK)
         ctx.json(AuthResponse(tokenService.createToken(user.id), user))
     }
 
@@ -68,17 +69,17 @@ class AuthController(
         val user = userId?.let { userDao.findById(it) }
 
         if (user == null) {
-            ctx.status(401)
+            ctx.status(HttpStatus.UNAUTHORIZED)
             ctx.json(mapOf("error" to "Not logged in"))
             return
         }
 
-        ctx.status(200)
+        ctx.status(HttpStatus.OK)
         ctx.json(user)
     }
 
     fun logout(ctx: Context) {
-        ctx.status(204)
+        ctx.status(HttpStatus.NO_CONTENT)
     }
 
     private fun validate(request: RegisterRequest): String? =
