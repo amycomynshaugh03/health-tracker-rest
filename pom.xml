@@ -25,6 +25,7 @@
         <dokka.version>2.0.0</dokka.version>
         <jacoco.version>0.8.14</jacoco.version>
         <jacoco.minimum.line.coverage>0.85</jacoco.minimum.line.coverage>
+        <detekt.version>1.23.8</detekt.version>
     </properties>
 
     <profiles>
@@ -296,6 +297,19 @@
                         </configuration>
                     </execution>
                 </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>com.github.ozsie</groupId>
+                <artifactId>detekt-maven-plugin</artifactId>
+                <version>${detekt.version}</version>
+                <configuration>
+                    <baseline>detekt-baseline.xml</baseline>
+                    <report>
+                        <report>txt:target/detekt.txt</report>
+                        <report>html:target/detekt.html</report>
+                    </report>
+                </configuration>
             </plugin>
 
             <plugin>
