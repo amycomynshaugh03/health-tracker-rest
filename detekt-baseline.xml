@@ -1,0 +1,84 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:ProgressCalculator.kt$ProgressCalculator$fun calculate(goal: Goal, activities: List&lt;Activity&gt;): GoalProgress</ID>
+    <ID>LongParameterList:DbConfig.kt$DbConfig$(goalTitle: String, goalMeasure: GoalMeasure, goalTarget: Double, startDaysAgo: Int, endInDays: Int, goalUserId: Int)</ID>
+    <ID>LongParameterList:GoalControllerTest.kt$GoalControllerTest$( title: String = "Run 300 minutes", measure: String = "DURATION", target: Double = 300.0, start: String = today.toString(), end: String = inTenDays.toString(), userId: Int = 0 )</ID>
+    <ID>MagicNumber:Activities.kt$Activities$100</ID>
+    <ID>MagicNumber:AuthController.kt$AuthController$8</ID>
+    <ID>MagicNumber:BadgeCalculator.kt$BadgeCalculator$10</ID>
+    <ID>MagicNumber:BadgeCalculator.kt$BadgeCalculator$1000</ID>
+    <ID>MagicNumber:BadgeCalculator.kt$BadgeCalculator$3</ID>
+    <ID>MagicNumber:BadgeCalculator.kt$BadgeCalculator$30</ID>
+    <ID>MagicNumber:BadgeCalculator.kt$BadgeCalculator$50</ID>
+    <ID>MagicNumber:BadgeCalculator.kt$BadgeCalculator$7</ID>
+    <ID>MagicNumber:DashboardCalculator.kt$DashboardCalculator$10</ID>
+    <ID>MagicNumber:DashboardCalculator.kt$DashboardCalculator$10.0</ID>
+    <ID>MagicNumber:DashboardController.kt$DashboardController$30</ID>
+    <ID>MagicNumber:DashboardController.kt$DashboardController$7</ID>
+    <ID>MagicNumber:DashboardController.kt$DashboardController$90</ID>
+    <ID>MagicNumber:DbConfig.kt$DbConfig$10</ID>
+    <ID>MagicNumber:DbConfig.kt$DbConfig$150</ID>
+    <ID>MagicNumber:DbConfig.kt$DbConfig$1500.0</ID>
+    <ID>MagicNumber:DbConfig.kt$DbConfig$200</ID>
+    <ID>MagicNumber:DbConfig.kt$DbConfig$24</ID>
+    <ID>MagicNumber:DbConfig.kt$DbConfig$25.6</ID>
+    <ID>MagicNumber:DbConfig.kt$DbConfig$280</ID>
+    <ID>MagicNumber:DbConfig.kt$DbConfig$3</ID>
+    <ID>MagicNumber:DbConfig.kt$DbConfig$30.0</ID>
+    <ID>MagicNumber:DbConfig.kt$DbConfig$300</ID>
+    <ID>MagicNumber:DbConfig.kt$DbConfig$300.0</ID>
+    <ID>MagicNumber:DbConfig.kt$DbConfig$4</ID>
+    <ID>MagicNumber:DbConfig.kt$DbConfig$40</ID>
+    <ID>MagicNumber:DbConfig.kt$DbConfig$40.0</ID>
+    <ID>MagicNumber:DbConfig.kt$DbConfig$400</ID>
+    <ID>MagicNumber:DbConfig.kt$DbConfig$45.0</ID>
+    <ID>MagicNumber:DbConfig.kt$DbConfig$45.5</ID>
+    <ID>MagicNumber:DbConfig.kt$DbConfig$5</ID>
+    <ID>MagicNumber:DbConfig.kt$DbConfig$5.0</ID>
+    <ID>MagicNumber:DbConfig.kt$DbConfig$500</ID>
+    <ID>MagicNumber:DbConfig.kt$DbConfig$6</ID>
+    <ID>MagicNumber:DbConfig.kt$DbConfig$60.0</ID>
+    <ID>MagicNumber:GoalController.kt$GoalController$100</ID>
+    <ID>MagicNumber:Goals.kt$Goals$100</ID>
+    <ID>MagicNumber:Goals.kt$Goals$20</ID>
+    <ID>MagicNumber:ProgressCalculator.kt$ProgressCalculator$10</ID>
+    <ID>MagicNumber:ProgressCalculator.kt$ProgressCalculator$10.0</ID>
+    <ID>MagicNumber:ProgressCalculator.kt$ProgressCalculator$100</ID>
+    <ID>MagicNumber:ServerConfig.kt$ServerConfig$404</ID>
+    <ID>MagicNumber:ServerConfig.kt$ServerConfig$8080</ID>
+    <ID>MagicNumber:TokenService.kt$TokenService$1000</ID>
+    <ID>MagicNumber:TokenService.kt$TokenService$24</ID>
+    <ID>MagicNumber:TokenService.kt$TokenService$60</ID>
+    <ID>MagicNumber:Users.kt$Users$100</ID>
+    <ID>MagicNumber:Users.kt$Users$255</ID>
+    <ID>MagicNumber:Users.kt$Users$60</ID>
+    <ID>MaxLineLength:BadgeCalculatorTest.kt$BadgeCalculatorTest$val activities = listOf(activityOn("2026-12-01"), activityOn("2026-12-02"), activityOn("2026-12-04"), activityOn("2026-12-05"))</ID>
+    <ID>MaxLineLength:DashboardCalculatorTest.kt$DashboardCalculatorTest.GoalTimelinePoints$val activities = listOf(activityOn("2026-12-02", duration = 30.0), activityOn("2026-12-05", duration = 50.0))</ID>
+    <ID>MaxLineLength:GoalControllerTest.kt$GoalControllerTest.CreateGoals$assertEquals(400, addGoal(me.token, goalJson(start = today.toString(), end = fiveDaysAgo.toString())).status)</ID>
+    <ID>MaxLineLength:ProgressCalculatorTest.kt$ProgressCalculatorTest.CurrentValue$assertEquals(3.0, calculator.calculate(goal(measure = GoalMeasure.COUNT, target = 10.0), activities).current)</ID>
+    <ID>MaxLineLength:ProgressCalculatorTest.kt$ProgressCalculatorTest.CurrentValue$assertEquals(550.0, calculator.calculate(goal(measure = GoalMeasure.CALORIES, target = 1000.0), activities).current)</ID>
+    <ID>MaxLineLength:ProgressCalculatorTest.kt$ProgressCalculatorTest.DaysAndRate$val progress = calculator.calculate(goal(end = "2026-12-10"), listOf(activityOn("2026-12-05", duration = 150.0)))</ID>
+    <ID>MaxLineLength:ProgressCalculatorTest.kt$ProgressCalculatorTest.Status$val progress = calculator.calculate(goal(start = "2026-11-01", end = "2026-11-30"), listOf(activityOn("2026-11-10")))</ID>
+    <ID>MaxLineLength:ProgressCalculatorTest.kt$ProgressCalculatorTest.Status$val progress = calculator.calculate(goal(target = 30.0, start = "2026-12-10", end = "2026-12-10"), listOf(activityOn("2026-12-10")))</ID>
+    <ID>MaxLineLength:StreakCalculatorTest.kt$StreakCalculatorTest.CurrentStreak$val activities = listOf(activityOn("2026-12-06"), activityOn("2026-12-07"), activityOn("2026-12-09"), activityOn("2026-12-10"))</ID>
+    <ID>MaxLineLength:StreakCalculatorTest.kt$StreakCalculatorTest.FirstDayReaching$val activities = listOf(activityOn("2026-12-01"), activityOn("2026-12-02"), activityOn("2026-12-03"), activityOn("2026-12-04"))</ID>
+    <ID>MaxLineLength:StreakCalculatorTest.kt$StreakCalculatorTest.FirstDayReaching$val activities = listOf(activityOn("2026-12-01"), activityOn("2026-12-02"), activityOn("2026-12-04"), activityOn("2026-12-05"))</ID>
+    <ID>MaxLineLength:StreakControllerTest.kt$StreakControllerTest.Streaks$assertEquals(StreakSummary(current = 0, best = 0, activeToday = false), jsonToObject&lt;StreakSummary&gt;(response.body))</ID>
+    <ID>MayBeConst:Fixtures.kt$val nonExistingEmail = "112233445566778testUser@xxxxx.xx"</ID>
+    <ID>MayBeConst:Fixtures.kt$val updatedCalories = 945</ID>
+    <ID>MayBeConst:Fixtures.kt$val updatedDescription = "Updated Description"</ID>
+    <ID>MayBeConst:Fixtures.kt$val updatedDuration = 30.0</ID>
+    <ID>MayBeConst:Fixtures.kt$val validEmail = "testuser1@test.com"</ID>
+    <ID>MayBeConst:Fixtures.kt$val validName = "Test User 1"</ID>
+    <ID>MemberNameEqualsClassName:DbConfig.kt$DbConfig$private lateinit var dbConfig: Database</ID>
+    <ID>ReturnCount:AuthController.kt$AuthController$fun register(ctx: Context)</ID>
+    <ID>ReturnCount:ProgressCalculator.kt$ProgressCalculator$private fun predictFinish( status: ProgressStatus, current: Double, remaining: Double, start: LocalDate, today: LocalDate ): LocalDate?</ID>
+    <ID>SwallowedException:PasswordHasher.kt$BCryptPasswordHasher$e: IllegalArgumentException</ID>
+    <ID>SwallowedException:TokenService.kt$TokenService$e: JWTVerificationException</ID>
+    <ID>ThrowsCount:GoalController.kt$GoalController$private fun validate(goal: Goal)</ID>
+    <ID>WildcardImport:ActivityDAO.kt$import org.jetbrains.exposed.sql.*</ID>
+    <ID>WildcardImport:GoalDAO.kt$import org.jetbrains.exposed.sql.*</ID>
+  </CurrentIssues>
+</SmellBaseline>
