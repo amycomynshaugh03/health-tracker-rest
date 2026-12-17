@@ -14,10 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -27,7 +27,7 @@ jobs:
         run: mvn -B clean package -DskipTests
 
       - name: Upload target directory
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: target-artifact
           path: target/
@@ -37,25 +37,70 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
           cache: 'maven'
 
-      - name: Run Tests
-        run: mvn -B test
+      - name: Run tests and check coverage
+        run: mvn -B verify
+
+      - name: Add test and coverage results to the summary
+        if: always()
+        run: |
+          if [ -f target/site/jacoco/jacoco.csv ]; then
+            tests=$(cat target/surefire-reports/TEST-*.xml | grep -o '<testsuite [^>]*' | grep -o ' tests="[0-9]*"' | grep -o '[0-9]*' | paste -sd+ | bc)
+            awk -F, -v tests="$tests" 'NR > 1 {
+                lm += $8; lc += $9; bm += $6; bc += $7
+              }
+              END {
+                printf "## Tests and coverage\n\n"
+                printf "| Tests run | Line coverage | Branch coverage |\n|---|---|---|\n"
+                printf "| %s | %.1f%% (%d of %d lines) | %.1f%% |\n", tests, 100 * lc / (lm + lc), lc, lm + lc, 100 * bc / (bm + bc)
+              }' target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: Coverage Report
+          path: target/site/jacoco
+
+  code-quality:
+    name: Code Quality (detekt)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'maven'
+
+      - name: Run detekt
+        run: mvn -B detekt:check
+
+      - name: Upload detekt report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: Detekt Report
+          path: target/detekt.html
 
   documentation:
     name: Documentation
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -65,19 +110,19 @@ jobs:
         run: mvn -B dokka:dokka
 
       - name: Archive KDoc Documentation
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: KDoc Documentation Site
           path: target/dokka
 
   deploy:
     name: Deploy to OpenShift
-    needs: test
+    needs: [test, code-quality]
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     steps:
       - name: Download build artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: target-artifact
           path: target/

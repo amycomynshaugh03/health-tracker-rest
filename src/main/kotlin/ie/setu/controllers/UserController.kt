@@ -5,6 +5,7 @@ import ie.setu.domain.repository.UserDAO
 import ie.setu.utils.jsonToObject
 import ie.setu.utils.requireOwner
 import io.javalin.http.Context
+import io.javalin.http.HttpStatus
 
 class UserController(
     private val userDao: UserDAO = UserDAO()
@@ -16,10 +17,10 @@ class UserController(
 
         val user = userDao.findById(userId)
         if (user != null) {
-            ctx.status(200)
+            ctx.status(HttpStatus.OK)
             ctx.json(user)
         } else {
-            ctx.status(404)
+            ctx.status(HttpStatus.NOT_FOUND)
         }
     }
 
@@ -28,9 +29,9 @@ class UserController(
         ctx.requireOwner(userId)
 
         if (userDao.delete(userId) != 0)
-            ctx.status(204)
+            ctx.status(HttpStatus.NO_CONTENT)
         else
-            ctx.status(404)
+            ctx.status(HttpStatus.NOT_FOUND)
     }
 
     fun updateUser(ctx: Context) {
@@ -39,8 +40,8 @@ class UserController(
 
         val userUpdates: User = jsonToObject(ctx.body())
         if (userDao.update(userId, userUpdates) != 0)
-            ctx.status(204)
+            ctx.status(HttpStatus.NO_CONTENT)
         else
-            ctx.status(404)
+            ctx.status(HttpStatus.NOT_FOUND)
     }
 }

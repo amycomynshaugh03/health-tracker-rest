@@ -35,7 +35,7 @@ class ActivityDAOTest {
         @Test
         fun `multiple activities added to table can be retrieved successfully`() {
             transaction {
-                val userDAO = populateUserTable()
+                populateUserTable()
                 val activityDAO = populateActivityTable()
                 assertEquals(3, activityDAO.getAll().size)
                 assertEquals(activity1, activityDAO.findByActivityId(activity1.id))
@@ -51,7 +51,7 @@ class ActivityDAOTest {
         @Test
         fun `getting all activites from a populated table returns all rows`() {
             transaction {
-                val userDAO = populateUserTable()
+                populateUserTable()
                 val activityDAO = populateActivityTable()
                 assertEquals(3, activityDAO.getAll().size)
             }
@@ -60,7 +60,7 @@ class ActivityDAOTest {
         @Test
         fun `get activity by user id that has no activities, results in no record returned`() {
             transaction {
-                val userDAO = populateUserTable()
+                populateUserTable()
                 val activityDAO = populateActivityTable()
                 assertEquals(0, activityDAO.findByUserId(3).size)
             }
@@ -69,7 +69,7 @@ class ActivityDAOTest {
         @Test
         fun `get activity by user id that exists, results in a correct activitie(s) returned`() {
             transaction {
-                val userDAO = populateUserTable()
+                populateUserTable()
                 val activityDAO = populateActivityTable()
                 assertEquals(activity1, activityDAO.findByUserId(1).get(0))
                 assertEquals(activity2, activityDAO.findByUserId(1).get(1))
@@ -89,7 +89,7 @@ class ActivityDAOTest {
         @Test
         fun `get activity by activity id that has no records, results in no record returned`() {
             transaction {
-                val userDAO = populateUserTable()
+                populateUserTable()
                 val activityDAO = populateActivityTable()
                 assertEquals(null, activityDAO.findByActivityId(4))
             }
@@ -98,7 +98,7 @@ class ActivityDAOTest {
         @Test
         fun `get activity by activity id that exists, results in a correct activity returned`() {
             transaction {
-                val userDAO = populateUserTable()
+                populateUserTable()
                 val activityDAO = populateActivityTable()
                 assertEquals(activity1, activityDAO.findByActivityId(1))
                 assertEquals(activity3, activityDAO.findByActivityId(3))
@@ -112,7 +112,7 @@ class ActivityDAOTest {
         @Test
         fun `updating existing activity in table results in successful update`() {
             transaction {
-                val userDAO = populateUserTable()
+                populateUserTable()
                 val activityDAO = populateActivityTable()
                 val activity3updated = Activity(id = 3, description = "Cardio", duration = 42.0,
                     calories = 220, started = DateTime.now(), userId = 2)
@@ -124,7 +124,7 @@ class ActivityDAOTest {
         @Test
         fun `updating non-existant activity in table results in no updates`() {
             transaction {
-                val userDAO = populateUserTable()
+                populateUserTable()
                 val activityDAO = populateActivityTable()
                 val activity4updated = Activity(id = 4, description = "Cardio", duration = 42.0,
                     calories = 220, started = DateTime.now(), userId = 2)
@@ -141,7 +141,7 @@ class ActivityDAOTest {
         @Test
         fun `deleting a non-existant activity (by id) in table results in no deletion`() {
             transaction {
-                val userDAO = populateUserTable()
+                populateUserTable()
                 val activityDAO = populateActivityTable()
                 assertEquals(3, activityDAO.getAll().size)
                 activityDAO.deleteByActivityId(4)
@@ -152,7 +152,7 @@ class ActivityDAOTest {
         @Test
         fun `deleting an existing activity (by id) in table results in record being deleted`() {
             transaction {
-                val userDAO = populateUserTable()
+                populateUserTable()
                 val activityDAO = populateActivityTable()
                 assertEquals(3, activityDAO.getAll().size)
                 activityDAO.deleteByActivityId(activity3.id)
@@ -163,7 +163,7 @@ class ActivityDAOTest {
         @Test
         fun `deleting activities when none exist for user id results in no deletion`() {
             transaction {
-                val userDAO = populateUserTable()
+                populateUserTable()
                 val activityDAO = populateActivityTable()
                 assertEquals(3, activityDAO.getAll().size)
                 activityDAO.deleteByUserId(3)
@@ -174,7 +174,7 @@ class ActivityDAOTest {
         @Test
         fun `deleting activities when 1 or more exist for user id results in deletion`() {
             transaction {
-                val userDAO = populateUserTable()
+                populateUserTable()
                 val activityDAO = populateActivityTable()
                 assertEquals(3, activityDAO.getAll().size)
                 activityDAO.deleteByUserId(1)

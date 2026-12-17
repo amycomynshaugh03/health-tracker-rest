@@ -7,6 +7,8 @@ import ie.setu.utils.currentUserId
 import ie.setu.utils.jsonToObject
 import ie.setu.utils.requireOwner
 import io.javalin.http.Context
+import io.javalin.http.HttpStatus
+
 
 class ActivityController(
     private val userDao: UserDAO = UserDAO(),
@@ -15,7 +17,7 @@ class ActivityController(
 
     fun getAllActivities(ctx: Context) {
         val activities = activityDAO.findByUserId(ctx.currentUserId())
-        ctx.status(200)
+        ctx.status(HttpStatus.OK)
         ctx.json(activities)
     }
 
@@ -24,17 +26,17 @@ class ActivityController(
         ctx.requireOwner(userId)
 
         if (userDao.findById(userId) == null) {
-            ctx.status(404)
+            ctx.status(HttpStatus.NOT_FOUND)
             return
         }
         val activities = activityDAO.findByUserId(userId)
-        ctx.status(200)
+        ctx.status(HttpStatus.OK)
         ctx.json(activities)
     }
 
     fun getActivityByActivityId(ctx: Context) {
         val activity = findOwnActivity(ctx) ?: return
-        ctx.status(200)
+        ctx.status(HttpStatus.OK)
         ctx.json(activity)
     }
 
@@ -43,11 +45,11 @@ class ActivityController(
         activity.userId = ctx.currentUserId()
 
         if (userDao.findById(activity.userId) == null) {
-            ctx.status(404)
+            ctx.status(HttpStatus.NOT_FOUND)
             return
         }
         activity.id = activityDAO.save(activity)
-        ctx.status(201)
+        ctx.status(HttpStatus.CREATED)
         ctx.json(activity)
     }
 
@@ -56,15 +58,15 @@ class ActivityController(
         ctx.requireOwner(userId)
 
         if (activityDAO.deleteByUserId(userId) != 0)
-            ctx.status(204)
+            ctx.status(HttpStatus.NO_CONTENT)
         else
-            ctx.status(404)
+            ctx.status(HttpStatus.NOT_FOUND)
     }
 
     fun deleteActivityByActivityId(ctx: Context) {
         val activity = findOwnActivity(ctx) ?: return
         activityDAO.deleteByActivityId(activity.id)
-        ctx.status(204)
+        ctx.status(HttpStatus.NO_CONTENT)
     }
 
     fun updateActivity(ctx: Context) {
@@ -73,13 +75,13 @@ class ActivityController(
         updates.userId = existing.userId
 
         activityDAO.updateByActivityId(activityId = existing.id, activityToUpdate = updates)
-        ctx.status(204)
+        ctx.status(HttpStatus.NO_CONTENT)
     }
 
     private fun findOwnActivity(ctx: Context): Activity? {
         val activity = activityDAO.findByActivityId(ctx.pathParam("activity-id").toInt())
         if (activity == null) {
-            ctx.status(404)
+            ctx.status(HttpStatus.NOT_FOUND)
             return null
         }
         ctx.requireOwner(activity.userId)

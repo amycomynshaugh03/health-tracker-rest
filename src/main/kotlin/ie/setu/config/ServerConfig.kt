@@ -13,6 +13,7 @@ import io.javalin.Javalin
 import io.javalin.config.JavalinConfig
 import io.javalin.http.HandlerType
 import io.javalin.http.HttpResponseException
+import io.javalin.http.HttpStatus
 import io.javalin.http.UnauthorizedResponse
 import io.javalin.json.JavalinJackson
 import io.javalin.plugin.bundled.CorsPlugin
@@ -59,16 +60,16 @@ class ServerConfig {
                 ctx.json(mapOf("error" to e.message))
             }
             config.routes.exception(NumberFormatException::class.java) { _, ctx ->
-                ctx.status(400)
+                ctx.status(HttpStatus.BAD_REQUEST)
                 ctx.json(mapOf("error" to "Id must be a number"))
             }
             config.routes.exception(JsonProcessingException::class.java) { _, ctx ->
-                ctx.status(400)
+                ctx.status(HttpStatus.BAD_REQUEST)
                 ctx.json(mapOf("error" to "Invalid or incomplete JSON body"))
             }
             config.routes.exception(Exception::class.java) { e, ctx ->
                 e.printStackTrace()
-                ctx.status(500)
+                ctx.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 ctx.json(mapOf("error" to "Something went wrong on the server"))
             }
             config.routes.error(404) { ctx ->
