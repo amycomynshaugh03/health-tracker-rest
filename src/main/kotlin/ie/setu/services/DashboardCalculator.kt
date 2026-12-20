@@ -3,14 +3,11 @@ package ie.setu.services
 import ie.setu.domain.Activity
 import ie.setu.domain.DailyActivity
 import ie.setu.domain.Goal
-import ie.setu.domain.GoalMeasure
 import ie.setu.domain.GoalTimeline
 import ie.setu.domain.TimelinePoint
-import org.joda.time.DateTime
 import java.time.Clock
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
-import kotlin.math.roundToLong
 
 class DashboardCalculator(private val clock: Clock = Clock.systemDefaultZone()) {
 
@@ -24,7 +21,7 @@ class DashboardCalculator(private val clock: Clock = Clock.systemDefaultZone()) 
             val onDay = byDay[day].orEmpty()
             DailyActivity(
                 date = day.toString(),
-                minutes = round(onDay.sumOf { it.duration }),
+                minutes = roundToOneDecimal(onDay.sumOf { it.duration }),
                 calories = onDay.sumOf { it.calories },
                 count = onDay.size
             )
@@ -33,12 +30,12 @@ class DashboardCalculator(private val clock: Clock = Clock.systemDefaultZone()) 
 
     fun goalTimeline(goal: Goal, activities: List<Activity>): GoalTimeline {
         val today = LocalDate.now(clock)
-        val start = dateOf(goal.startDate)
-        val end = dateOf(goal.endDate)
+        val start = goal.startDate.toCalendarDate()
+        val end = goal.endDate.toCalendarDate()
         val totalDays = ChronoUnit.DAYS.between(start, end) + 1
         val amountByDay = activities
             .groupBy { StreakCalculator.dayOf(it) }
-            .mapValues { amountOf(goal.measure, it.value) }
+            .mapValues { goal.measure.amountOf(it.value) }
 
         val isRunning = !today.isBefore(start) && !today.isAfter(end)
         val lastCountedDay = if (today.isAfter(end)) end else today
@@ -55,10 +52,10 @@ class DashboardCalculator(private val clock: Clock = Clock.systemDefaultZone()) 
             runningTotal += amountByDay[day] ?: 0.0
             TimelinePoint(
                 date = day.toString(),
-                actual = if (day.isAfter(today)) null else round(runningTotal),
-                required = round(goal.target * (offset + 1) / totalDays),
+                actual = if (day.isAfter(today)) null else roundToOneDecimal(runningTotal),
+                required = roundToOneDecimal(goal.target * (offset + 1) / totalDays),
                 predicted = if (canPredict && !day.isBefore(today)) {
-                    round(totalSoFar + averagePerDay * ChronoUnit.DAYS.between(today, day))
+                    roundToOneDecimal(totalSoFar + averagePerDay * ChronoUnit.DAYS.between(today, day))
                 } else null
             )
         }
@@ -71,15 +68,4 @@ class DashboardCalculator(private val clock: Clock = Clock.systemDefaultZone()) 
             points = points
         )
     }
-
-    private fun amountOf(measure: GoalMeasure, activities: List<Activity>): Double = when (measure) {
-        GoalMeasure.DURATION -> activities.sumOf { it.duration }
-        GoalMeasure.CALORIES -> activities.sumOf { it.calories }.toDouble()
-        GoalMeasure.COUNT -> activities.size.toDouble()
-    }
-
-    private fun dateOf(dateTime: DateTime): LocalDate =
-        LocalDate.of(dateTime.year, dateTime.monthOfYear, dateTime.dayOfMonth)
-
-    private fun round(value: Double): Double = (value * 10).roundToLong() / 10.0
 }

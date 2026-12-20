@@ -50,7 +50,6 @@ class StreakCalculator(private val clock: Clock = Clock.systemDefaultZone()) {
     }
 
     companion object {
-        fun dayOf(activity: Activity): LocalDate =
-            LocalDate.of(activity.started.year, activity.started.monthOfYear, activity.started.dayOfMonth)
+        fun dayOf(activity: Activity): LocalDate = activity.started.toCalendarDate()
     }
 }
