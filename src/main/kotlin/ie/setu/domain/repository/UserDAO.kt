@@ -16,6 +16,7 @@ import org.jetbrains.exposed.sql.update
  */
 class UserDAO {
 
+    /** @return every user. */
     fun getAll(): ArrayList<User> {
         val userList: ArrayList<User> = arrayListOf()
         transaction {
@@ -25,6 +26,7 @@ class UserDAO {
         return userList
     }
 
+    /** @return the user with this [id], or null if there isn't one. */
     fun findById(id: Int): User?{
         return transaction {
             Users.selectAll().where { Users.id eq id }
@@ -60,6 +62,7 @@ class UserDAO {
         }
     }
 
+    /** @return the user with this [email] (not case sensitive), or null if there isn't one. */
     fun findByEmail(email: String) :User?{
         return transaction {
             Users.selectAll().where { Users.email.lowerCase() eq email.lowercase() }
@@ -80,12 +83,22 @@ class UserDAO {
         }
     }
 
+    /**
+     * Deletes the user with this [id], along with their activities and goals.
+     *
+     * @return the number of users deleted (0 if it doesn't exist).
+     */
     fun delete(id: Int):Int{
         return transaction{
             Users.deleteWhere{ Users.id eq id }
         }
     }
 
+    /**
+     * Updates the name and email of the user with this [id].
+     *
+     * @return the number of users updated (0 if it doesn't exist).
+     */
     fun update(id: Int, user: User): Int{
         return transaction {
             Users.update ({
