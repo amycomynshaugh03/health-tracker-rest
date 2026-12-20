@@ -18,6 +18,12 @@ import io.javalin.http.UnauthorizedResponse
 import io.javalin.json.JavalinJackson
 import io.javalin.plugin.bundled.CorsPlugin
 
+/**
+ * Configures and starts the Javalin REST server.
+ *
+ * Sets up JSON handling, CORS for the web app, the login check on every `/api` route
+ * (except register, login and logout), JSON error responses and all the routes.
+ */
 class ServerConfig {
 
     private val tokenService = TokenService()
@@ -28,6 +34,12 @@ class ServerConfig {
         "/api/auth/logout"
     )
 
+    /**
+     * Creates the Javalin app, registers everything and starts it.
+     *
+     * @param port the port to listen on. Defaults to the `PORT` environment variable, or 8080.
+     * @return the running [Javalin] app.
+     */
     fun startJavalinService(port: Int = getRemoteAssignedPort()): Javalin {
 
         val app = Javalin.create { config ->
