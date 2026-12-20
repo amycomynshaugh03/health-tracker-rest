@@ -11,12 +11,25 @@ import ie.setu.utils.jsonToObject
 import io.javalin.http.Context
 import io.javalin.http.HttpStatus
 
+/**
+ * Handles registering, logging in and out, and getting the logged-in user (the `/api/auth` endpoints).
+ *
+ * @property userDao reads and saves users.
+ * @property passwordHasher hashes and checks passwords.
+ * @property tokenService creates and reads login tokens (JWT).
+ */
 class AuthController(
     private val userDao: UserDAO = UserDAO(),
     private val passwordHasher: PasswordHasher = BCryptPasswordHasher(),
     private val tokenService: TokenService = TokenService()
 ) {
 
+    /**
+     * Registers a new user (`POST /api/auth/register`).
+     *
+     * Returns 201 with a login token, 400 if a field is missing or invalid,
+     * or 409 if the email is already registered (emails are not case sensitive).
+     */
     fun register(ctx: Context) {
         val request: RegisterRequest = jsonToObject(ctx.body())
 
@@ -46,6 +59,11 @@ class AuthController(
         ctx.json(AuthResponse(tokenService.createToken(user.id), user))
     }
 
+    /**
+     * Logs a user in (`POST /api/auth/login`).
+     *
+     * Returns 200 with a login token, or 401 if the email or password is wrong.
+     */
     fun login(ctx: Context) {
         val request: LoginRequest = jsonToObject(ctx.body())
         val email = request.email.trim().lowercase()
@@ -63,6 +81,7 @@ class AuthController(
         ctx.json(AuthResponse(tokenService.createToken(user.id), user))
     }
 
+    /** Returns the logged-in user (`GET /api/auth/me`), or 401 if the token is missing or invalid. */
     fun me(ctx: Context) {
         val token = ctx.header("Authorization")?.removePrefix("Bearer ")?.trim()
         val userId = token?.let { tokenService.userIdFrom(it) }
@@ -78,6 +97,11 @@ class AuthController(
         ctx.json(user)
     }
 
+    /**
+     * Logs out (`POST /api/auth/logout`).
+     *
+     * Tokens are stateless, so the web app logs out by forgetting its token. This always returns 204.
+     */
     fun logout(ctx: Context) {
         ctx.status(HttpStatus.NO_CONTENT)
     }

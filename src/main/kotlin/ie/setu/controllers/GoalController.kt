@@ -15,6 +15,17 @@ import io.javalin.http.Context
 import io.javalin.http.HttpStatus
 import org.joda.time.DateTime
 
+/**
+ * Handles the `/api/goals` endpoints, including each goal's progress and chart timeline.
+ *
+ * Goals always belong to the logged-in user, and another user's goal returns 403.
+ *
+ * @property userDao used to check the user still exists.
+ * @property goalDAO reads and writes goals.
+ * @property activityDAO reads the activities that count towards a goal.
+ * @property progressCalculator works out a goal's progress.
+ * @property dashboardCalculator works out a goal's chart timeline.
+ */
 class GoalController(
     private val userDao: UserDAO = UserDAO(),
     private val goalDAO: GoalDAO = GoalDAO(),
@@ -23,6 +34,12 @@ class GoalController(
     private val dashboardCalculator: DashboardCalculator = DashboardCalculator()
 ) {
 
+    /**
+     * Returns the logged-in user's goals (`GET /api/goals`).
+     *
+     * Use `?status=current` for goals that haven't ended or `?status=previous` for ones that have.
+     * Any other status returns 400.
+     */
     fun getMyGoals(ctx: Context) {
         val today = DateTime.now().withTimeAtStartOfDay()
         val goals = goalDAO.findByUserId(ctx.currentUserId())
@@ -36,12 +53,14 @@ class GoalController(
         ctx.json(filtered)
     }
 
+    /** Returns one of the logged-in user's goals (`GET /api/goals/{goal-id}`). */
     fun getGoal(ctx: Context) {
         val goal = findOwnGoal(ctx) ?: return
         ctx.status(HttpStatus.OK)
         ctx.json(goal)
     }
 
+    /** Returns a goal's progress, worked out fresh from the latest activities (`GET /api/goals/{goal-id}/progress`). */
     fun getGoalProgress(ctx: Context) {
         val goal = findOwnGoal(ctx) ?: return
         val activities = activityDAO.findByUserId(goal.userId)
@@ -49,6 +68,10 @@ class GoalController(
         ctx.json(progressCalculator.calculate(goal, activities))
     }
 
+    /**
+     * Returns a goal's actual, required and predicted values for each day, for the goal chart
+     * (`GET /api/goals/{goal-id}/timeline`).
+     */
     fun getGoalTimeline(ctx: Context) {
         val goal = findOwnGoal(ctx) ?: return
         val activities = activityDAO.findByUserId(goal.userId)
@@ -56,6 +79,7 @@ class GoalController(
         ctx.json(dashboardCalculator.goalTimeline(goal, activities))
     }
 
+    /** Adds a goal for the logged-in user (`POST /api/goals`). Invalid goals return 400. */
     fun addGoal(ctx: Context) {
         val goal: Goal = jsonToObject(ctx.body())
         goal.userId = ctx.currentUserId()
@@ -70,6 +94,7 @@ class GoalController(
         ctx.json(goal)
     }
 
+    /** Updates one of the logged-in user's goals (`PATCH /api/goals/{goal-id}`). Invalid goals return 400. */
     fun updateGoal(ctx: Context) {
         val existing = findOwnGoal(ctx) ?: return
         val updates: Goal = jsonToObject(ctx.body())
@@ -79,6 +104,7 @@ class GoalController(
         ctx.status(HttpStatus.NO_CONTENT)
     }
 
+    /** Deletes one of the logged-in user's goals (`DELETE /api/goals/{goal-id}`). */
     fun deleteGoal(ctx: Context) {
         val goal = findOwnGoal(ctx) ?: return
         goalDAO.delete(goal.id)
