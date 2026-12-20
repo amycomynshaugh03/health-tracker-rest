@@ -53,39 +53,6 @@
     <ID>MayBeConst:Fixtures.kt$val validEmail = "testuser1@test.com"</ID>
     <ID>MayBeConst:Fixtures.kt$val validName = "Test User 1"</ID>
     <ID>MemberNameEqualsClassName:DbConfig.kt$DbConfig$private lateinit var dbConfig: Database</ID>
-    <ID>NewLineAtEndOfFile:Activities.kt$ie.setu.domain.db.Activities.kt</ID>
-    <ID>NewLineAtEndOfFile:Activity.kt$ie.setu.domain.Activity.kt</ID>
-    <ID>NewLineAtEndOfFile:ActivityController.kt$ie.setu.controllers.ActivityController.kt</ID>
-    <ID>NewLineAtEndOfFile:ActivityDAO.kt$ie.setu.domain.repository.ActivityDAO.kt</ID>
-    <ID>NewLineAtEndOfFile:App.kt$ie.setu.App.kt</ID>
-    <ID>NewLineAtEndOfFile:AuthController.kt$ie.setu.controllers.AuthController.kt</ID>
-    <ID>NewLineAtEndOfFile:AuthModels.kt$ie.setu.domain.AuthModels.kt</ID>
-    <ID>NewLineAtEndOfFile:Badge.kt$ie.setu.domain.Badge.kt</ID>
-    <ID>NewLineAtEndOfFile:BadgeCalculator.kt$ie.setu.services.BadgeCalculator.kt</ID>
-    <ID>NewLineAtEndOfFile:CalculatorHelpers.kt$ie.setu.services.CalculatorHelpers.kt</ID>
-    <ID>NewLineAtEndOfFile:CurrentUser.kt$ie.setu.utils.CurrentUser.kt</ID>
-    <ID>NewLineAtEndOfFile:DBUtilities.kt$ie.setu.utils.DBUtilities.kt</ID>
-    <ID>NewLineAtEndOfFile:Dashboard.kt$ie.setu.domain.Dashboard.kt</ID>
-    <ID>NewLineAtEndOfFile:DashboardCalculator.kt$ie.setu.services.DashboardCalculator.kt</ID>
-    <ID>NewLineAtEndOfFile:DashboardController.kt$ie.setu.controllers.DashboardController.kt</ID>
-    <ID>NewLineAtEndOfFile:DbConfig.kt$ie.setu.config.DbConfig.kt</ID>
-    <ID>NewLineAtEndOfFile:Goal.kt$ie.setu.domain.Goal.kt</ID>
-    <ID>NewLineAtEndOfFile:GoalController.kt$ie.setu.controllers.GoalController.kt</ID>
-    <ID>NewLineAtEndOfFile:GoalDAO.kt$ie.setu.domain.repository.GoalDAO.kt</ID>
-    <ID>NewLineAtEndOfFile:GoalProgress.kt$ie.setu.domain.GoalProgress.kt</ID>
-    <ID>NewLineAtEndOfFile:Goals.kt$ie.setu.domain.db.Goals.kt</ID>
-    <ID>NewLineAtEndOfFile:JSONUtilities.kt$ie.setu.utils.JSONUtilities.kt</ID>
-    <ID>NewLineAtEndOfFile:PasswordHasher.kt$ie.setu.utils.PasswordHasher.kt</ID>
-    <ID>NewLineAtEndOfFile:ProgressCalculator.kt$ie.setu.services.ProgressCalculator.kt</ID>
-    <ID>NewLineAtEndOfFile:ServerConfig.kt$ie.setu.config.ServerConfig.kt</ID>
-    <ID>NewLineAtEndOfFile:Streak.kt$ie.setu.domain.Streak.kt</ID>
-    <ID>NewLineAtEndOfFile:StreakCalculator.kt$ie.setu.services.StreakCalculator.kt</ID>
-    <ID>NewLineAtEndOfFile:StreakController.kt$ie.setu.controllers.StreakController.kt</ID>
-    <ID>NewLineAtEndOfFile:TokenService.kt$ie.setu.utils.TokenService.kt</ID>
-    <ID>NewLineAtEndOfFile:User.kt$ie.setu.domain.User.kt</ID>
-    <ID>NewLineAtEndOfFile:UserController.kt$ie.setu.controllers.UserController.kt</ID>
-    <ID>NewLineAtEndOfFile:UserDAO.kt$ie.setu.domain.repository.UserDAO.kt</ID>
-    <ID>NewLineAtEndOfFile:Users.kt$ie.setu.domain.db.Users.kt</ID>
     <ID>ReturnCount:AuthController.kt$AuthController$fun register(ctx: Context)</ID>
     <ID>ReturnCount:ProgressCalculator.kt$ProgressCalculator$private fun predictFinish( status: ProgressStatus, current: Double, remaining: Double, start: LocalDate, today: LocalDate ): LocalDate?</ID>
     <ID>SwallowedException:PasswordHasher.kt$BCryptPasswordHasher$e: IllegalArgumentException</ID>
