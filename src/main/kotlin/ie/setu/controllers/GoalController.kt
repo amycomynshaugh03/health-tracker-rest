@@ -1,6 +1,7 @@
 package ie.setu.controllers
 
 import ie.setu.domain.Goal
+import ie.setu.domain.MAX_GOAL_TITLE_LENGTH
 import ie.setu.domain.repository.ActivityDAO
 import ie.setu.domain.repository.GoalDAO
 import ie.setu.domain.repository.UserDAO
@@ -98,8 +99,8 @@ class GoalController(
         if (goal.title.isBlank()) {
             throw BadRequestResponse("Title is required")
         }
-        if (goal.title.length > 100) {
-            throw BadRequestResponse("Title must be 100 characters or less")
+        if (goal.title.length > MAX_GOAL_TITLE_LENGTH) {
+            throw BadRequestResponse("Title must be $MAX_GOAL_TITLE_LENGTH characters or less")
         }
         if (goal.target <= 0) {
             throw BadRequestResponse("Target must be more than 0")

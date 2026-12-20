@@ -12,15 +12,18 @@ class DashboardController(
     private val dashboardCalculator: DashboardCalculator = DashboardCalculator()
 ) {
 
-    private val allowedDays = setOf(7, 30, 90)
-
     fun getActivityChart(ctx: Context) {
-        val days = (ctx.queryParam("days") ?: "7").toIntOrNull()
-        if (days == null || days !in allowedDays) {
+        val days = (ctx.queryParam("days") ?: DEFAULT_DAYS.toString()).toIntOrNull()
+        if (days == null || days !in ALLOWED_DAYS) {
             throw BadRequestResponse("Days must be 7, 30 or 90")
         }
         val activities = activityDAO.findByUserId(ctx.currentUserId())
         ctx.status(HttpStatus.OK)
         ctx.json(dashboardCalculator.dailyActivity(activities, days))
+    }
+
+    companion object {
+        const val DEFAULT_DAYS = 7
+        val ALLOWED_DAYS = setOf(DEFAULT_DAYS, 30, 90)
     }
 }

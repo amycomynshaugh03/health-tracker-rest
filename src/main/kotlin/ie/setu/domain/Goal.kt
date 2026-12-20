@@ -2,8 +2,9 @@ package ie.setu.domain
 
 import org.joda.time.DateTime
 
+const val MAX_GOAL_TITLE_LENGTH = 100
 
-enum class GoalMeasure {DURATION, CALORIES, COUNT}
+enum class GoalMeasure { DURATION, CALORIES, COUNT }
 
 data class Goal(
     var id: Int = 0,
