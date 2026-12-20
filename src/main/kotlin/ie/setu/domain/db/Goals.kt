@@ -6,6 +6,7 @@ import org.jetbrains.exposed.sql.ReferenceOption
 import org.jetbrains.exposed.sql.Table
 import org.jetbrains.exposed.sql.jodatime.date
 
+/** The `goals` table. Deleting a user deletes their goals too. */
 object Goals : Table("goals") {
     val id = integer("id").autoIncrement()
     val title = varchar("title", MAX_GOAL_TITLE_LENGTH)
