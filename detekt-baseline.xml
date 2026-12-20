@@ -2,22 +2,10 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>CyclomaticComplexMethod:ProgressCalculator.kt$ProgressCalculator$fun calculate(goal: Goal, activities: List&lt;Activity&gt;): GoalProgress</ID>
     <ID>LongParameterList:DbConfig.kt$DbConfig$(goalTitle: String, goalMeasure: GoalMeasure, goalTarget: Double, startDaysAgo: Int, endInDays: Int, goalUserId: Int)</ID>
     <ID>LongParameterList:GoalControllerTest.kt$GoalControllerTest$( title: String = "Run 300 minutes", measure: String = "DURATION", target: Double = 300.0, start: String = today.toString(), end: String = inTenDays.toString(), userId: Int = 0 )</ID>
     <ID>MagicNumber:Activities.kt$Activities$100</ID>
     <ID>MagicNumber:AuthController.kt$AuthController$8</ID>
-    <ID>MagicNumber:BadgeCalculator.kt$BadgeCalculator$10</ID>
-    <ID>MagicNumber:BadgeCalculator.kt$BadgeCalculator$1000</ID>
-    <ID>MagicNumber:BadgeCalculator.kt$BadgeCalculator$3</ID>
-    <ID>MagicNumber:BadgeCalculator.kt$BadgeCalculator$30</ID>
-    <ID>MagicNumber:BadgeCalculator.kt$BadgeCalculator$50</ID>
-    <ID>MagicNumber:BadgeCalculator.kt$BadgeCalculator$7</ID>
-    <ID>MagicNumber:DashboardCalculator.kt$DashboardCalculator$10</ID>
-    <ID>MagicNumber:DashboardCalculator.kt$DashboardCalculator$10.0</ID>
-    <ID>MagicNumber:DashboardController.kt$DashboardController$30</ID>
-    <ID>MagicNumber:DashboardController.kt$DashboardController$7</ID>
-    <ID>MagicNumber:DashboardController.kt$DashboardController$90</ID>
     <ID>MagicNumber:DbConfig.kt$DbConfig$10</ID>
     <ID>MagicNumber:DbConfig.kt$DbConfig$150</ID>
     <ID>MagicNumber:DbConfig.kt$DbConfig$1500.0</ID>
@@ -40,17 +28,9 @@
     <ID>MagicNumber:DbConfig.kt$DbConfig$500</ID>
     <ID>MagicNumber:DbConfig.kt$DbConfig$6</ID>
     <ID>MagicNumber:DbConfig.kt$DbConfig$60.0</ID>
-    <ID>MagicNumber:GoalController.kt$GoalController$100</ID>
-    <ID>MagicNumber:Goals.kt$Goals$100</ID>
     <ID>MagicNumber:Goals.kt$Goals$20</ID>
-    <ID>MagicNumber:ProgressCalculator.kt$ProgressCalculator$10</ID>
-    <ID>MagicNumber:ProgressCalculator.kt$ProgressCalculator$10.0</ID>
-    <ID>MagicNumber:ProgressCalculator.kt$ProgressCalculator$100</ID>
     <ID>MagicNumber:ServerConfig.kt$ServerConfig$404</ID>
     <ID>MagicNumber:ServerConfig.kt$ServerConfig$8080</ID>
-    <ID>MagicNumber:TokenService.kt$TokenService$1000</ID>
-    <ID>MagicNumber:TokenService.kt$TokenService$24</ID>
-    <ID>MagicNumber:TokenService.kt$TokenService$60</ID>
     <ID>MagicNumber:Users.kt$Users$100</ID>
     <ID>MagicNumber:Users.kt$Users$255</ID>
     <ID>MagicNumber:Users.kt$Users$60</ID>
@@ -78,7 +58,5 @@
     <ID>SwallowedException:PasswordHasher.kt$BCryptPasswordHasher$e: IllegalArgumentException</ID>
     <ID>SwallowedException:TokenService.kt$TokenService$e: JWTVerificationException</ID>
     <ID>ThrowsCount:GoalController.kt$GoalController$private fun validate(goal: Goal)</ID>
-    <ID>WildcardImport:ActivityDAO.kt$import org.jetbrains.exposed.sql.*</ID>
-    <ID>WildcardImport:GoalDAO.kt$import org.jetbrains.exposed.sql.*</ID>
   </CurrentIssues>
 </SmellBaseline>

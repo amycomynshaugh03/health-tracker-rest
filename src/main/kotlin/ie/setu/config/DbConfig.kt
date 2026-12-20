@@ -13,12 +13,26 @@ import org.jetbrains.exposed.sql.transactions.transaction
 import org.joda.time.DateTime
 import org.postgresql.util.PSQLException
 
+/**
+ * Connects to the database the app should use.
+ *
+ * Uses an in-memory H2 database with demo data when running locally, and PostgreSQL
+ * when the `POSTGRESQL_*` environment variables are set (for example on OpenShift).
+ */
 class DbConfig {
 
     private val logger = KotlinLogging.logger {}
     private lateinit var dbConfig: Database
     private val passwordHasher = BCryptPasswordHasher()
 
+    /**
+     * Opens the database connection and makes sure every table exists.
+     *
+     * Locally the tables are created and filled with demo users, activities and goals
+     * (the demo password is `password123`). On PostgreSQL any missing tables or columns are added.
+     *
+     * @return the connected [Database].
+     */
     fun getDbConnection(): Database {
 
         val rawHost = System.getenv("POSTGRESQL_HOST") ?: "localhost"

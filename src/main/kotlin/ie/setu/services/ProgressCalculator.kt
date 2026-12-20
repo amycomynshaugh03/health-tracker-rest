@@ -2,33 +2,46 @@ package ie.setu.services
 
 import ie.setu.domain.Activity
 import ie.setu.domain.Goal
-import ie.setu.domain.GoalMeasure
 import ie.setu.domain.GoalProgress
 import ie.setu.domain.ProgressStatus
-import org.joda.time.DateTime
 import java.time.Clock
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.ceil
 import kotlin.math.max
-import kotlin.math.roundToLong
 
+/**
+ * Works out how far along a goal is.
+ *
+ * Only activities between the goal's start and end dates (inclusive) count.
+ *
+ * @property clock gives today's date. Pass a fixed clock in tests so results don't depend on the real date.
+ */
 class ProgressCalculator(private val clock: Clock = Clock.systemDefaultZone()) {
 
+    /**
+     * Works out [goal]'s progress from [activities].
+     *
+     * The status is:
+     * - [ProgressStatus.COMPLETED] once the target is reached
+     * - [ProgressStatus.MISSED] if the goal ended first
+     * - [ProgressStatus.NOT_STARTED] before the start date
+     * - [ProgressStatus.ON_TRACK] if at least the target's share for the days already passed is done
+     * - [ProgressStatus.BEHIND] otherwise
+     *
+     * The predicted finish carries the average per day so far forward. It's only given while the goal
+     * is running and something has been logged.
+     */
     fun calculate(goal: Goal, activities: List<Activity>): GoalProgress {
         val today = LocalDate.now(clock)
-        val start = dateOf(goal.startDate)
-        val end = dateOf(goal.endDate)
+        val start = goal.startDate.toCalendarDate()
+        val end = goal.endDate.toCalendarDate()
 
         val counted = activities.filter {
             val day = StreakCalculator.dayOf(it)
             !day.isBefore(start) && !day.isAfter(end)
         }
-        val current = when (goal.measure) {
-            GoalMeasure.DURATION -> counted.sumOf { it.duration }
-            GoalMeasure.CALORIES -> counted.sumOf { it.calories }.toDouble()
-            GoalMeasure.COUNT -> counted.size.toDouble()
-        }
+        val current = goal.measure.amountOf(counted)
 
         val remaining = max(0.0, goal.target - current)
         val totalDays = ChronoUnit.DAYS.between(start, end) + 1
@@ -51,12 +64,12 @@ class ProgressCalculator(private val clock: Clock = Clock.systemDefaultZone()) {
 
         return GoalProgress(
             goalId = goal.id,
-            current = round(current),
+            current = roundToOneDecimal(current),
             target = goal.target,
-            percentComplete = round(current / goal.target * 100),
-            remaining = round(remaining),
+            percentComplete = roundToOneDecimal(current / goal.target * PERCENT),
+            remaining = roundToOneDecimal(remaining),
             daysLeft = daysLeft.toInt(),
-            requiredPerDay = round(requiredPerDay),
+            requiredPerDay = roundToOneDecimal(requiredPerDay),
             status = status,
             predictedFinish = predictFinish(status, current, remaining, start, today)?.toString()
         )
@@ -81,8 +94,7 @@ class ProgressCalculator(private val clock: Clock = Clock.systemDefaultZone()) {
         return today.plusDays(daysNeeded)
     }
 
-    private fun dateOf(dateTime: DateTime): LocalDate =
-        LocalDate.of(dateTime.year, dateTime.monthOfYear, dateTime.dayOfMonth)
-
-    private fun round(value: Double): Double = (value * 10).roundToLong() / 10.0
+    private companion object {
+        const val PERCENT = 100
+    }
 }

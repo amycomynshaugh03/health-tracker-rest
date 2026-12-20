@@ -5,6 +5,7 @@ import org.jetbrains.exposed.sql.Table
 import org.jetbrains.exposed.sql.jodatime.datetime
 
 
+/** The `activities` table. Deleting a user deletes their activities too. */
 object Activities : Table("activities") {
     val id = integer("id").autoIncrement()
     val description = varchar("description", 100)

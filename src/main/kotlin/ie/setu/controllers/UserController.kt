@@ -7,10 +7,16 @@ import ie.setu.utils.requireOwner
 import io.javalin.http.Context
 import io.javalin.http.HttpStatus
 
+/**
+ * Handles the `/api/users/{user-id}` endpoints. Users can only view, change or delete their own account.
+ *
+ * @property userDao reads and writes users.
+ */
 class UserController(
     private val userDao: UserDAO = UserDAO()
 ) {
 
+    /** Returns the logged-in user's details (`GET /api/users/{user-id}`). */
     fun getUserByUserId(ctx: Context) {
         val userId = ctx.pathParam("user-id").toInt()
         ctx.requireOwner(userId)
@@ -24,6 +30,10 @@ class UserController(
         }
     }
 
+    /**
+     * Deletes the logged-in user's account, and with it all their activities and goals
+     * (`DELETE /api/users/{user-id}`).
+     */
     fun deleteUser(ctx: Context) {
         val userId = ctx.pathParam("user-id").toInt()
         ctx.requireOwner(userId)
@@ -34,6 +44,7 @@ class UserController(
             ctx.status(HttpStatus.NOT_FOUND)
     }
 
+    /** Updates the logged-in user's name and email (`PATCH /api/users/{user-id}`). */
     fun updateUser(ctx: Context) {
         val userId = ctx.pathParam("user-id").toInt()
         ctx.requireOwner(userId)

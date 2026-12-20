@@ -2,6 +2,7 @@ package ie.setu.domain.db
 
 import org.jetbrains.exposed.sql.Table
 
+/** The `users` table. The password hash is nullable because users created before login was added have no password. */
 object Users : Table("users") {
     val id = integer("id").autoIncrement()
     val name = varchar("name", 100)
