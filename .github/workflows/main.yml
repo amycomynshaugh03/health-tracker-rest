@@ -46,13 +46,13 @@ jobs:
           cache: 'maven'
 
       - name: Run tests and check coverage
-        run: mvn -B verify
+        run: mvn -B verify | tee build.log
 
       - name: Add test and coverage results to the summary
         if: always()
         run: |
           if [ -f target/site/jacoco/jacoco.csv ]; then
-            tests=$(cat target/surefire-reports/TEST-*.xml | grep -o '<testsuite [^>]*' | grep -o ' tests="[0-9]*"' | grep -o '[0-9]*' | paste -sd+ | bc)
+            tests=$(grep -o 'Tests run: [0-9]*' build.log | tail -1 | grep -o '[0-9]*')
             awk -F, -v tests="$tests" 'NR > 1 {
                 lm += $8; lc += $9; bm += $6; bc += $7
               }
