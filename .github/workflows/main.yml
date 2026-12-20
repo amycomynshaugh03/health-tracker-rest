@@ -70,6 +70,65 @@ jobs:
           name: Coverage Report
           path: target/site/jacoco
 
+  api-test:
+    name: API Testing (Newman)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v7
+        with:
+          name: target-artifact
+          path: target/
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Start the API
+        run: |
+          nohup java -jar target/health-tracker-rest-1.0.jar > api.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -s -o /dev/null -X POST http://localhost:8080/api/auth/logout && exit 0
+            sleep 2
+          done
+          echo "API did not start"
+          exit 1
+
+      - name: Run the Postman collection with Newman
+        run: |
+          npx --yes newman@6.2.3 run postman/health-tracker.postman_collection.json \
+            -e postman/local.postman_environment.json \
+            --reporters cli,junit \
+            --reporter-junit-export newman/results.xml
+
+      - name: Add API test results to the summary
+        if: always()
+        run: |
+          if [ -f newman/results.xml ]; then
+            requests=$(grep -o '<testsuites[^>]*' newman/results.xml | grep -o 'tests="[0-9]*"' | grep -o '[0-9]*')
+            failed=$(grep -c '<failure' newman/results.xml || true)
+            printf "## API tests (Newman)\n\n| Requests | Failed assertions |\n|---|---|\n| %s | %s |\n" "$requests" "$failed" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Show the API log if something failed
+        if: failure()
+        run: cat api.log
+
+      - name: Upload Newman report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: Newman Report
+          path: newman/
+
   code-quality:
     name: Code Quality (detekt)
     needs: build
@@ -117,7 +176,7 @@ jobs:
 
   deploy:
     name: Deploy to OpenShift
-    needs: [test, code-quality]
+    needs: [test, api-test, code-quality]
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     steps:
