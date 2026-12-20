@@ -6,8 +6,17 @@ import ie.setu.domain.BadgeRule
 import ie.setu.domain.EarnedBadge
 import java.time.LocalDate
 
+/**
+ * Works out which badges a user has earned from their activities, and the day each was earned.
+ *
+ * Badges are never stored. They're worked out from the activities each time, so editing or deleting
+ * an activity is always reflected.
+ *
+ * @property streakCalculator used for the streak badges.
+ */
 class BadgeCalculator(private val streakCalculator: StreakCalculator = StreakCalculator()) {
 
+    /** @return every badge earned from these [activities], with the day each was earned. */
     fun earnedBadges(activities: List<Activity>): List<EarnedBadge> {
         val sorted = activities.sortedBy { it.started.millis }
         return Badge.entries.mapNotNull { badge ->
@@ -15,6 +24,7 @@ class BadgeCalculator(private val streakCalculator: StreakCalculator = StreakCal
         }
     }
 
+    /** @return every badge not yet earned from these [activities]. */
     fun lockedBadges(activities: List<Activity>): List<Badge> {
         val earned = earnedBadges(activities).map { it.badge }
         return Badge.entries.filter { it !in earned }

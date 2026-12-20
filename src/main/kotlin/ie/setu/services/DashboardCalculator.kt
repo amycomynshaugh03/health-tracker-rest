@@ -9,8 +9,14 @@ import java.time.Clock
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
+/**
+ * Works out the data for the dashboard charts.
+ *
+ * @property clock gives today's date. Pass a fixed clock in tests so results don't depend on the real date.
+ */
 class DashboardCalculator(private val clock: Clock = Clock.systemDefaultZone()) {
 
+    /** Totals for each of the last [days] days, oldest first and ending today. Days with nothing logged are 0. */
     fun dailyActivity(activities: List<Activity>, days: Int): List<DailyActivity> {
         val today = LocalDate.now(clock)
         val firstDay = today.minusDays(days - 1L)
@@ -28,6 +34,13 @@ class DashboardCalculator(private val clock: Clock = Clock.systemDefaultZone()) 
         }
     }
 
+    /**
+     * A point for each day of [goal] with:
+     * - **actual**: the running total, up to today
+     * - **required**: the even pace needed to hit the target by the end date
+     * - **predicted**: where the user will end up at their average pace so far, from today onwards,
+     *   only while the goal is running and something has been logged
+     */
     fun goalTimeline(goal: Goal, activities: List<Activity>): GoalTimeline {
         val today = LocalDate.now(clock)
         val start = goal.startDate.toCalendarDate()

@@ -10,8 +10,28 @@ import java.time.temporal.ChronoUnit
 import kotlin.math.ceil
 import kotlin.math.max
 
+/**
+ * Works out how far along a goal is.
+ *
+ * Only activities between the goal's start and end dates (inclusive) count.
+ *
+ * @property clock gives today's date. Pass a fixed clock in tests so results don't depend on the real date.
+ */
 class ProgressCalculator(private val clock: Clock = Clock.systemDefaultZone()) {
 
+    /**
+     * Works out [goal]'s progress from [activities].
+     *
+     * The status is:
+     * - [ProgressStatus.COMPLETED] once the target is reached
+     * - [ProgressStatus.MISSED] if the goal ended first
+     * - [ProgressStatus.NOT_STARTED] before the start date
+     * - [ProgressStatus.ON_TRACK] if at least the target's share for the days already passed is done
+     * - [ProgressStatus.BEHIND] otherwise
+     *
+     * The predicted finish carries the average per day so far forward. It's only given while the goal
+     * is running and something has been logged.
+     */
     fun calculate(goal: Goal, activities: List<Activity>): GoalProgress {
         val today = LocalDate.now(clock)
         val start = goal.startDate.toCalendarDate()
